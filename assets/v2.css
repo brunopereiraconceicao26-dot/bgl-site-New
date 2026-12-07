@@ -216,7 +216,7 @@ html.bgl-cover::before,html.bgl-leaving::before{
 }
 
 /* ================================================================
-   v2.3 — hexágono dos rótulos nítido (SVG em tamanho inteiro)
+   v2.3 — rótulos só com texto (sem hexágono à frente)
    ================================================================ */
-.kicker::before,.slide .eyebrow::before{content:"";flex:none;width:12px;height:14px;clip-path:none!important;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28' shape-rendering='geometricPrecision'><path d='M12 0 L12 28 L0 21 L0 7 Z' fill='%23123E86'/><path d='M12 0 L24 7 L24 21 L12 28 Z' fill='%23C9D0DA'/></svg>") center/12px 14px no-repeat!important;transform:translateZ(0)}
-.slide .eyebrow::before,.phero .kicker::before,.eth-hero .kicker::before,.platforms .kicker::before,.ctaband .kicker::before,footer .kicker::before{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28' shape-rendering='geometricPrecision'><path d='M12 0 L12 28 L0 21 L0 7 Z' fill='%233D7BD1'/><path d='M12 0 L24 7 L24 21 L12 28 Z' fill='%23E9EDF2'/></svg>")!important}
+.kicker::before,.slide .eyebrow::before{content:none!important;display:none!important}
+.kicker,.slide .eyebrow{gap:0}
