@@ -169,9 +169,21 @@
   if(!first||!/(^|\s)(hero|phero|eth-hero)(\s|$)/.test(first.className))return;
   d.classList.add('hdr-over');
   var nav=document.getElementById('mainnav'),mega=document.getElementById('mega');
-  function upd(){var solid=window.pageYOffset>24||(nav&&nav.classList.contains('open'))||(mega&&!mega.hidden);d.classList.toggle('hdr-solid',!!solid)}
+  function upd(){var solid=window.pageYOffset>24||(nav&&nav.classList.contains('open'))||(mega&&!mega.hidden)||(function(m){return m&&!m.hidden})(document.getElementById('megaPlat'));d.classList.toggle('hdr-solid',!!solid)}
   window.addEventListener('scroll',upd,{passive:true});
   document.addEventListener('click',function(){setTimeout(upd,0)});
   document.addEventListener('keydown',function(){setTimeout(upd,0)});
   upd();
+})();
+
+/* Menu suspenso de Plataformas (v2.2) */
+(function(){
+  var btn=document.getElementById('platBtn'),mg=document.getElementById('megaPlat');if(!btn||!mg)return;
+  var sb=document.getElementById('solBtn'),sm=document.getElementById('mega');
+  function set(o){mg.hidden=!o;btn.setAttribute('aria-expanded',o)}
+  btn.addEventListener('click',function(e){e.stopPropagation();var o=mg.hidden;if(o&&sm&&!sm.hidden){sm.hidden=true;sb&&sb.setAttribute('aria-expanded',false)}set(o)});
+  if(sb)sb.addEventListener('click',function(){set(false)});
+  document.addEventListener('click',function(e){if(!mg.hidden&&!mg.contains(e.target)&&e.target!==btn)set(false)});
+  mg.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a'))setTimeout(function(){set(false)},0)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();
