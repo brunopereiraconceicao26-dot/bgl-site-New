@@ -195,3 +195,22 @@ footer .f-bot{font-size:12.5px;letter-spacing:.01em}
 }
 html.hdr-over .phero.cine>.wrap{padding-top:calc(96px + var(--hdr))}
 html.hdr-over .hero .slide{padding-top:calc(80px + var(--hdr))}
+
+/* ================================================================
+   v2.2 — sem numeração decorativa; logo completo na transição
+   ================================================================ */
+.tablist [role=tab]::before{content:none!important}
+.tabpanel .card::before{content:none!important}
+.tabpanel .card{padding-top:30px}
+.solcard .th .ix{display:none}
+.hero .slide-num{display:none}
+.flow small{display:none}
+.flow b{margin-top:0}
+.eth-body h3 small{display:none}
+
+/* Transição entre páginas com o logo completo da BGL */
+html.bgl-cover::before,html.bgl-leaving::before{
+  width:clamp(190px,22vw,300px);aspect-ratio:900/377;
+  background:url(logo-white.png) center/contain no-repeat;
+  filter:drop-shadow(0 18px 44px rgba(0,0,0,.5));
+}
