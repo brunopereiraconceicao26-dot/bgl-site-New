@@ -220,3 +220,26 @@ html.bgl-cover::before,html.bgl-leaving::before{
    ================================================================ */
 .kicker::before,.slide .eyebrow::before{content:none!important;display:none!important}
 .kicker,.slide .eyebrow{gap:0}
+
+/* ================================================================
+   v2.4 — tipografia natural (Instrument Sans + Inter), sem letras esticadas
+   ================================================================ */
+:root{--f-display:"Instrument Sans","Inter","Segoe UI",Roboto,Arial,sans-serif;--f-body:"Inter","Segoe UI",Roboto,Arial,sans-serif}
+html body,html body *{font-stretch:normal!important}
+body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,.h2,.hero .slide h1,.hero .slide h2,.phero.cine h1,.tabpanel .h2,.ctaband h2{font-family:var(--f-display)}
+.hero .slide h1,.hero .slide h2{font-weight:600;letter-spacing:-.025em;line-height:1.04}
+.phero.cine h1{font-weight:600;letter-spacing:-.022em;line-height:1.08}
+.tabpanel .h2,.h2,.ctaband h2{font-weight:600;letter-spacing:-.018em;line-height:1.15}
+h3,.tabpanel .card h3,.solcard h3,.pgrid h3{font-weight:600;letter-spacing:-.008em}
+.hero .slide .eyebrow,.phero .kicker,.kicker,.label{letter-spacing:.14em}
+.mainnav .ni{font-family:var(--f-body);font-weight:500}
+
+/* Solução em destaque ocupando a linha inteira na home */
+.solgrid .solcard.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 36px;align-items:center}
+.solgrid .solcard.wide .th{aspect-ratio:auto;height:100%;min-height:260px}
+.solgrid .solcard.wide .bd{padding:28px 0}
+@media (max-width:760px){.solgrid .solcard.wide{grid-template-columns:1fr}.solgrid .solcard.wide .th{min-height:200px}}
+
+/* Etiquetas das experiências */
+.tabpanel .card .ix{font:600 11px/1 var(--f-body);letter-spacing:.12em;color:var(--accent)}

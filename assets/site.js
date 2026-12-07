@@ -77,7 +77,7 @@
   /* Formulário */
   var f=$('#cf');
   if(f){
-    var areaMap={eletrica:'Elétrica',ensaios:'Ensaios e diagnóstico',telecom:'Telecom',automacao:'Automação e sistemas inteligentes',sistemas:'Desenvolvimento de aplicações',seguranca:'CFTV e controle de acesso',incendio:'Alarme de incêndio',oilscan:'BGL OilScan',thermo:'BGL Thermo Intelligence',netscan:'BGL NetScan',safetylab:'BGL Electrical Safety Lab'};
+    var areaMap={eletrica:'Elétrica',ensaios:'Ensaios e diagnóstico',telecom:'Telecom',automacao:'Automação e sistemas inteligentes',sistemas:'Desenvolvimento de software',software:'Desenvolvimento de software',seguranca:'CFTV e controle de acesso',incendio:'Alarme de incêndio',oilscan:'BGL OilScan',thermo:'BGL Thermo Intelligence',netscan:'BGL NetScan',safetylab:'BGL Electrical Safety Lab'};
     var h=(location.hash||'').slice(1);if(areaMap[h])$('#area').value=areaMap[h];
     var msg=$('#fmsg');
     function waLink(){
