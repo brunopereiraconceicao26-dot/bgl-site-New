@@ -10,25 +10,25 @@
    ------------------------------------------------------------------ */
 
 /* Banner principal (home) */
-.ph-hero-main   {--img:url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=2200&q=72")}  /* torres de transmissão */
-.ph-hero-oil    {--img:url("https://images.unsplash.com/photo-1509390144018-eeaf65052242?auto=format&fit=crop&w=2200&q=72")}  /* transformador em subestação */
-.ph-hero-thermo {--img:url("https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?auto=format&fit=crop&w=2200&q=72")}    /* painel com disjuntores */
+.ph-hero-main   {--img:url("https://images.unsplash.com/photo-1543489816-c87b0f5f7dd4?auto=format&fit=crop&w=2200&q=72")}  /* torre de transmissão sob nuvens alaranjadas */
+.ph-hero-oil    {--img:url("https://images.unsplash.com/photo-1780396140802-52309c205050?auto=format&fit=crop&w=2200&q=72")}  /* subestação com transformadores e linhas */
+.ph-hero-thermo {--img:url("https://images.unsplash.com/photo-1783419752280-46a2073ef7dc?auto=format&fit=crop&w=2200&q=72")}    /* painel elétrico aberto com disjuntores */
 .ph-hero-net    {--img:url("https://images.unsplash.com/photo-1594915440248-1e419eba6611?auto=format&fit=crop&w=2200&q=72")}  /* fibra óptica em switch */
 
 /* Soluções (cartões da home e topo das páginas) */
 .ph-eletrica    {--img:url("https://images.unsplash.com/photo-1555963966-b7ae5404b6ed?auto=format&fit=crop&w=1800&q=70")}  /* técnico ajustando cabo de aço */
-.ph-ensaios     {--img:url("https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=1800&q=70")}  /* medição com multímetro */
+.ph-ensaios     {--img:url("https://images.unsplash.com/photo-1776251896448-a5eb8ae25e35?auto=format&fit=crop&w=1800&q=70")}  /* isoladores de subestação em close */
 .ph-telecom     {--img:url("https://images.unsplash.com/photo-1604869515882-4d10fa4b0492?auto=format&fit=crop&w=1800&q=70")}  /* fibra óptica iluminada */
-.ph-automacao   {--img:url("https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1800&q=70")}  /* casa inteligente pelo celular */
+.ph-automacao   {--img:url("https://images.unsplash.com/photo-1757524492552-d47a66a2b63e?auto=format&fit=crop&w=1800&q=70")}  /* casa moderna ao entardecer */
 .ph-seguranca   {--img:url("https://images.unsplash.com/photo-1708807472445-d33589e6b090?auto=format&fit=crop&w=1800&q=70")}  /* central de monitoramento */
-.ph-incendio    {--img:url("https://images.unsplash.com/photo-1785682117437-91f081385f6b?auto=format&fit=crop&w=1800&q=70")}  /* teto com tubulação de sprinklers */
+.ph-incendio    {--img:url("https://images.unsplash.com/photo-1785682117611-586d39bfd5f2?auto=format&fit=crop&w=1800&q=70")}  /* teto com tubulação vermelha e eletrocalhas */
 
 /* Segmentos (home) */
 .ph-seg-ind     {--img:url("https://images.unsplash.com/photo-1717386255773-1e3037c81788?auto=format&fit=crop&w=1400&q=70")}  /* indústria */
 .ph-seg-ene     {--img:url("https://images.unsplash.com/photo-1560279966-2d681f3d4dfc?auto=format&fit=crop&w=1400&q=70")}    /* usina hidrelétrica */
 .ph-seg-com     {--img:url("https://images.unsplash.com/photo-1516182715020-07f5d1eeba54?auto=format&fit=crop&w=1400&q=70")}  /* edifício comercial */
 .ph-seg-con     {--img:url("https://images.unsplash.com/photo-1580041065738-e72023775cdc?auto=format&fit=crop&w=1400&q=70")}    /* condomínio: área de lazer com piscina */
-.ph-seg-res     {--img:url("https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=70")}  /* residência junto à piscina */
+.ph-seg-res     {--img:url("https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&w=1400&q=70")}  /* residência moderna iluminada à noite */
 
 /* Páginas institucionais e faixas */
 .ph-empresa     {--img:url("https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=2000&q=72")}  /* engenheiro conferindo desenho técnico (Unsplash, ThisisEngineering) */
