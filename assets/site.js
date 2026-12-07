@@ -162,3 +162,16 @@
   /* sombra da barra quando fixa */
   if('IntersectionObserver' in window&&bar){var s=document.createElement('div');s.className='tab-sentinel';sec.insertBefore(s,bar);new IntersectionObserver(function(e){bar.classList.toggle('stuck',!e[0].isIntersecting)},{rootMargin:'-'+(hh()+1)+'px 0px 0px 0px'}).observe(s)}
 })();
+
+/* Cabeçalho transparente sobre o banner (v2.1) */
+(function(){
+  var d=document.documentElement,first=document.querySelector('main>section:first-child');
+  if(!first||!/(^|\s)(hero|phero|eth-hero)(\s|$)/.test(first.className))return;
+  d.classList.add('hdr-over');
+  var nav=document.getElementById('mainnav'),mega=document.getElementById('mega');
+  function upd(){var solid=window.pageYOffset>24||(nav&&nav.classList.contains('open'))||(mega&&!mega.hidden);d.classList.toggle('hdr-solid',!!solid)}
+  window.addEventListener('scroll',upd,{passive:true});
+  document.addEventListener('click',function(){setTimeout(upd,0)});
+  document.addEventListener('keydown',function(){setTimeout(upd,0)});
+  upd();
+})();

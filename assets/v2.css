@@ -85,3 +85,113 @@ html{scroll-padding-top:calc(var(--hdr) + 64px)}
 /* Modo escuro */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabbar{background:rgba(6,13,29,.88)}}
 :root[data-theme="dark"] .tabbar{background:rgba(6,13,29,.88)}
+
+/* ================================================================
+   v2.1 — acabamento premium
+   ================================================================ */
+::selection{background:#1F5AA6;color:#fff}
+body{letter-spacing:.003em}
+
+/* Cabeçalho transparente sobre o banner, sólido ao rolar */
+html.hdr-over main>section:first-child{margin-top:calc(-1 * var(--hdr))}
+html.hdr-over:not(.hdr-solid) header.top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent;box-shadow:none}
+html.hdr-over:not(.hdr-solid) header.top::after{opacity:0}
+html.hdr-over:not(.hdr-solid) header.top .logo-light{display:none}
+html.hdr-over:not(.hdr-solid) header.top .logo-dark{display:block}
+html.hdr-over:not(.hdr-solid) .mainnav .ni{color:rgba(255,255,255,.86)}
+html.hdr-over:not(.hdr-solid) .mainnav .ni:hover,html.hdr-over:not(.hdr-solid) .mainnav .ni.cur{color:#fff}
+html.hdr-over:not(.hdr-solid) .mainnav .ni.cur{border-bottom-color:var(--platinum)}
+html.hdr-over:not(.hdr-solid) .hdr-r .btn-primary{background:rgba(255,255,255,.08);border-color:rgba(213,218,225,.4);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.hdr-over:not(.hdr-solid) .hdr-r .btn-primary:hover{background:#fff;color:var(--navy);border-color:#fff}
+html.hdr-over:not(.hdr-solid) .burger{color:#fff;border-color:rgba(255,255,255,.4)}
+header.top{transition:background .4s,border-color .4s,box-shadow .4s}
+html.hdr-solid header.top{box-shadow:0 12px 32px -24px rgba(2,11,31,.4)}
+
+/* Botões com seta e microinteração */
+.btn{border-radius:2px;letter-spacing:.02em;transition:background .25s,border-color .25s,color .25s,transform .25s var(--ease-v2),box-shadow .25s}
+.ctas .btn-white::after,.ctaband .btn-white::after,.hero .btn-white::after{content:"→";font-family:var(--f-body);transition:transform .3s var(--ease-v2)}
+.ctas .btn-white:hover::after,.ctaband .btn-white:hover::after{transform:translateX(4px)}
+.btn-white:hover{transform:translateY(-1px);box-shadow:0 14px 30px -16px rgba(0,0,0,.55)}
+.btn-primary:hover{transform:translateY(-1px)}
+
+/* Banner: tipografia mais editorial */
+.hero .slide h1,.hero .slide h2{font-weight:500;letter-spacing:-.04em;line-height:.98}
+.phero.cine h1{font-weight:500;letter-spacing:-.035em}
+.hero .slide .eyebrow,.phero .kicker{font-size:12px;letter-spacing:.22em}
+.hero .slide p.sub,.phero.cine .lead{font-weight:400;line-height:1.6}
+
+/* Barra de abas escura, contínua com o banner */
+.tabbar{background:rgba(2,11,31,.94);border-bottom:0}
+.tabbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--chrome);opacity:.45}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabbar{background:rgba(2,11,31,.94)}}
+:root[data-theme="dark"] .tabbar{background:rgba(2,11,31,.94)}
+.tabbar.stuck{box-shadow:0 18px 40px -24px rgba(2,11,31,.7)}
+.tablist{counter-reset:tb}
+.tablist [role=tab]{color:rgba(213,218,225,.62);font-weight:500;padding:24px 0 22px}
+.tablist [role=tab]::before{counter-increment:tb;content:counter(tb,decimal-leading-zero);font:500 10.5px/1 var(--f-mono);letter-spacing:.14em;color:rgba(160,168,180,.55);margin-right:10px;vertical-align:1px;transition:color .2s}
+.tablist [role=tab]:hover{color:#fff}
+.tablist [role=tab][aria-selected=true]{color:#fff;font-weight:500}
+.tablist [role=tab][aria-selected=true]::before{color:#9CC0F0}
+.tablist [role=tab]::after{height:2px;bottom:0;background:linear-gradient(90deg,#9CC0F0,#EEF1F5)}
+.tablist [role=tab]:focus-visible{outline-color:#9CC0F0}
+@media (max-width:760px){.tablist [role=tab]{padding:19px 0 17px}}
+
+/* Títulos dentro das abas */
+.tabpanel .h2{font-weight:500;letter-spacing:-.03em;font-stretch:108%}
+.tabpanel .lead{font-size:16.5px}
+.tabpanel .sec{background:linear-gradient(180deg,var(--bg-2) 0,var(--bg) 220px)}
+
+/* Serviços: grade editorial com linhas finas e numeração */
+.tabpanel .cards{counter-reset:cd;gap:0;border-top:1px solid var(--line-strong)}
+.tabpanel .card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:34px 30px 34px 0;gap:12px;position:relative;transition:background .3s}
+.tabpanel .card::before{counter-increment:cd;content:counter(cd,decimal-leading-zero);font:500 11px/1 var(--f-mono);letter-spacing:.16em;color:var(--accent)}
+.tabpanel .card::after{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--blue);transition:width .45s var(--ease-v2)}
+.tabpanel .card:hover::after{width:56px}
+.tabpanel .card h3{font-weight:600;font-stretch:104%;letter-spacing:-.01em}
+@media (min-width:981px){
+  .tabpanel .card:not(:nth-child(3n)){border-right:1px solid var(--line)}
+  .tabpanel .card:not(:nth-child(3n+1)){padding-left:30px}
+  .tabpanel .card:not(:nth-child(3n+1))::after{left:30px}
+}
+@media (min-width:621px) and (max-width:980px){
+  .tabpanel .card:nth-child(odd){border-right:1px solid var(--line)}
+  .tabpanel .card:nth-child(even){padding-left:30px}
+  .tabpanel .card:nth-child(even)::after{left:30px}
+}
+
+/* Etapas do método */
+.tabpanel .flow{border-top:1px solid var(--line-strong);counter-reset:none}
+.tabpanel .flow li{position:relative;padding-top:28px}
+.tabpanel .flow li::before{content:"";position:absolute;left:0;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--blue)}
+.tabpanel .flow b{font-weight:600;font-stretch:104%}
+
+/* Soluções na home: imagem com zoom suave */
+.solcard .th{border-radius:2px}
+.solcard:hover .th .pimg{transform:scale(1.05)}
+.solcard h3{font-weight:560;letter-spacing:-.015em}
+.solcard .go::after{content:" →";transition:margin .3s var(--ease-v2)}
+.solcard:hover .go::after{margin-left:4px}
+
+/* Plataformas resumidas: cartões mais refinados */
+.pgrid{gap:0;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.pgrid article{border:0;border-radius:0;border-right:1px solid var(--line);background:var(--surface);padding:34px 28px 28px}
+.pgrid article:last-child{border-right:0}
+.pgrid article:hover{transform:none;box-shadow:none;background:var(--bg-2)}
+@media (max-width:1000px){.pgrid article:nth-child(2n){border-right:0}.pgrid article:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:560px){.pgrid article{border-right:0;border-bottom:1px solid var(--line)}.pgrid article:last-child{border-bottom:0}}
+
+/* Perguntas frequentes */
+.tabpanel .qa summary{font-weight:500}
+
+/* Chamada final e rodapé */
+.ctaband h2{font-weight:500;letter-spacing:-.03em;font-stretch:108%}
+footer .f-top{padding-top:clamp(64px,8vw,96px)}
+footer .f-bot{font-size:12.5px;letter-spacing:.01em}
+
+/* Entrada da página */
+@media (prefers-reduced-motion:no-preference){
+  main{animation:v2-fade .6s ease both}
+  @keyframes v2-fade{from{opacity:.001}to{opacity:1}}
+}
+html.hdr-over .phero.cine>.wrap{padding-top:calc(96px + var(--hdr))}
+html.hdr-over .hero .slide{padding-top:calc(80px + var(--hdr))}
