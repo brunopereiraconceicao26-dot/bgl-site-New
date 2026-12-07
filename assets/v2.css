@@ -214,3 +214,9 @@ html.bgl-cover::before,html.bgl-leaving::before{
   background:url(logo-white.png) center/contain no-repeat;
   filter:drop-shadow(0 18px 44px rgba(0,0,0,.5));
 }
+
+/* ================================================================
+   v2.3 — rótulos só com texto (sem hexágono à frente)
+   ================================================================ */
+.kicker::before,.slide .eyebrow::before{content:none!important;display:none!important}
+.kicker,.slide .eyebrow{gap:0}
