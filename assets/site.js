@@ -132,3 +132,33 @@
     setTimeout(function(){ location.href=u.href; },470);
   });
 })();
+
+/* Abas de conteúdo (v2) */
+(function(){
+  var sec=document.querySelector('.tabsec');if(!sec)return;
+  var tabs=[].slice.call(sec.querySelectorAll('[role=tab]')),panels=[].slice.call(sec.querySelectorAll('.tabpanel'));
+  var bar=sec.querySelector('.tabbar');
+  function hh(){var h=document.querySelector('header.top');return h?h.offsetHeight:0}
+  function show(i,focus,scroll){
+    tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on});
+    if(focus)tabs[i].focus();
+    tabs[i].scrollIntoView({block:'nearest',inline:'center'});
+    if(scroll){var y=sec.getBoundingClientRect().top+window.pageYOffset-hh()+1;if(window.pageYOffset>y+4||scroll==='force')window.scrollTo({top:y,behavior:'smooth'})}
+    panels[i].querySelectorAll('[data-reveal]').forEach(function(el){el.classList.add('in')});
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(i,false,true)});
+    t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=(i+1)%tabs.length;else if(k==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;else if(k==='Home')n=0;else if(k==='End')n=tabs.length-1;if(n!==null){e.preventDefault();show(n,true,false)}});
+  });
+  function fromHash(scroll){
+    var h=decodeURIComponent(location.hash.slice(1));if(!h)return;
+    var el=document.getElementById(h),p=el&&el.closest?el.closest('.tabpanel'):null;
+    if(!p)panels.forEach(function(x){if((' '+(x.getAttribute('data-ids')||'')+' ').indexOf(' '+h+' ')>-1)p=x});
+    if(!p&&el===sec)p=panels[0];
+    if(p){show(panels.indexOf(p),false,false);if(scroll)setTimeout(function(){var y=sec.getBoundingClientRect().top+window.pageYOffset-hh()+1;window.scrollTo({top:y,behavior:'smooth'})},30)}
+  }
+  window.addEventListener('hashchange',function(){fromHash(true)});
+  if(location.hash){fromHash(true)}
+  /* sombra da barra quando fixa */
+  if('IntersectionObserver' in window&&bar){var s=document.createElement('div');s.className='tab-sentinel';sec.insertBefore(s,bar);new IntersectionObserver(function(e){bar.classList.toggle('stuck',!e[0].isIntersecting)},{rootMargin:'-'+(hh()+1)+'px 0px 0px 0px'}).observe(s)}
+})();
