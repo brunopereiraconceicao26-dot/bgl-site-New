@@ -8,80 +8,90 @@
 <meta name="claude:search" content="Simulador 3D didático de um disjuntor SF6 de tanque vivo de 145 kV, tripolar. O usuário gira o modelo, abre e fecha o disjuntor, explode e corta a câmara, explora os componentes e acompanha passo a passo os ensaios de resistência de contato, isolamento e tempos e simultaneidade, com defeitos simulados. Visual escuro e quente, com detalhes dourados, no padrão BGL Group.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1B1E2C;--panel:#23283A;--line:#3A4058;--ink:#FFF7EC;--mute:#B8AFA3;--gold:#F2B866;--sky:#8DB8F2;--red:#E2735B;--amber:#F08A4B}
+:root{color-scheme:dark;--gold:#F2B866;--lgold:#F6D9A8;--silver:#D8CFC2;--gray:#A39C92;--ink:#FFF7EC;--red:#D9694F;--amber:#F08A4B;--sky:#8DB8F2;--card:linear-gradient(180deg,rgba(52,59,85,.88),rgba(30,34,51,.92));--line:rgba(246,217,168,.28)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='145.5'%3E%3Cg fill='none' stroke='%23F6D9A8' stroke-opacity='.05'%3E%3Cpath d='M42 0L84 24.25V72.75L42 97L0 72.75V24.25Z'/%3E%3Cpath d='M0 72.75L42 97V145.5M84 72.75L42 97'/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(ellipse 90% 45% at 50% 100%,rgba(233,169,79,.22),rgba(233,169,79,0) 70%),radial-gradient(ellipse 120% 70% at 50% 36%,#5E6886 0%,#363D58 45%,#1D2031 100%) fixed #191C2A}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 #app{display:grid;height:100vh;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto minmax(0,42%);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#panel{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 @media(min-width:700px) and (orientation:portrait){#app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,40%)}body{font-size:16px}}
-@media(orientation:landscape) and (min-width:560px){#app{grid-template-columns:minmax(0,1fr) minmax(300px,42%);grid-template-rows:auto auto minmax(0,1fr)}header{grid-column:1/3}#stage{grid-row:2/4;grid-column:1}#tabs{grid-column:2;grid-row:2;border-top:0}#panel{grid-column:2;grid-row:3}}
-@media(orientation:landscape) and (min-width:1100px){#app{grid-template-columns:minmax(0,1fr) 440px}}
-
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#191C2A;border-bottom:1px solid var(--line)}
-header img{height:26px;opacity:.75}
-header h1{font-size:17px;margin:0;font-weight:700;flex:1}
-header small{display:block;font-size:12px;color:var(--mute);font-weight:500}
-#state{font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;border:1.5px solid var(--red);color:var(--red);white-space:nowrap}
+@media(orientation:landscape) and (min-width:560px){#app{grid-template-columns:minmax(0,1fr) minmax(300px,42%);grid-template-rows:auto auto minmax(0,1fr)}header{grid-column:1/3}#stage{grid-row:2/4;grid-column:1}#tabs{grid-column:2;grid-row:2}#panel{grid-column:2;grid-row:3}}
+@media(orientation:landscape) and (min-width:1100px){#app{grid-template-columns:minmax(0,1fr) 460px}}
+header{padding:12px 18px 10px;border-bottom:1px solid rgba(246,217,168,.25)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header img{height:26px;opacity:.62}
+.kick{font-size:11px;font-weight:600;letter-spacing:.32em;color:var(--silver);text-transform:uppercase}
+.trow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.tit{flex:1;border-left:5px solid var(--gold);padding-left:12px}
+.tit .kick{color:var(--lgold);letter-spacing:.22em}
+.tit h1{font-size:22px;line-height:1.1;margin:2px 0 0;font-weight:700}
+#state{font-size:12px;font-weight:700;letter-spacing:.08em;padding:8px 14px;border-radius:99px;border:2px solid var(--red);color:#F09A86;background:var(--card);white-space:nowrap}
 #state.open{border-color:var(--sky);color:var(--sky)}
-#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 90% 45% at 50% 100%,rgba(233,169,79,.22),transparent 70%),radial-gradient(ellipse 120% 70% at 50% 36%,#5E6886 0%,#363D58 45%,#1D2031 100%);touch-action:none}
+#stage{position:relative;overflow:hidden;touch-action:none}
+#stage::before,#stage::after{content:"";position:absolute;width:30px;height:30px;border:2px solid var(--lgold);opacity:.5;pointer-events:none;z-index:1}
+#stage::before{left:10px;top:10px;border-right:0;border-bottom:0}#stage::after{right:10px;top:10px;border-left:0;border-bottom:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-#wm{position:absolute;right:12px;top:10px;height:22px;opacity:.35;pointer-events:none}
-#hint{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mute);pointer-events:none;max-width:60%}
+#hint{position:absolute;left:50px;right:50px;top:14px;text-align:center;font-size:12px;color:var(--silver);pointer-events:none;letter-spacing:.04em}
 #labels{position:absolute;inset:0;pointer-events:none}
-.pin{position:absolute;transform:translate(-50%,-100%);background:rgba(27,30,44,.88);border:1.5px solid var(--gold);color:var(--ink);font-size:12px;font-weight:600;padding:4px 9px;border-radius:8px;white-space:nowrap}
-.pin::after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--gold)}
-.read{position:absolute;transform:translate(-50%,-130%);background:#2A1E0C;border:1.5px solid var(--gold);color:var(--gold);font:700 14px/1 'DejaVu Sans Mono',monospace;padding:7px 10px;border-radius:6px;white-space:nowrap}
-#tools{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;overflow-x:auto;padding:0 10px;scrollbar-width:none}#tools::-webkit-scrollbar{display:none}
-#tools button{flex:none;background:rgba(27,30,44,.85);border:1px solid var(--line);border-radius:22px;min-height:40px;padding:0 12px;font-size:13px;font-weight:600}@media(min-width:600px){#tools{justify-content:center}}
-#tools button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-#tools #opbtn{background:var(--gold);color:#1E2233;border-color:var(--gold)}
+.pin{position:absolute;transform:translate(-50%,-100%);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:8px;background:rgba(30,34,51,.82);border:1px solid var(--line);white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;bottom:-13px;width:10px;height:10px;margin-left:-7px;border-radius:50%;border:2.5px solid var(--ink);box-shadow:0 0 8px rgba(242,184,102,.8)}
+.read{position:absolute;transform:translate(-50%,-135%);background:#2A1E0C;border:2px solid var(--gold);color:var(--gold);font:700 14px/1 'DejaVu Sans Mono',monospace;padding:8px 11px;border-radius:8px;white-space:nowrap;box-shadow:0 0 14px rgba(242,184,102,.35)}
+#tools{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;z-index:2}#tools::-webkit-scrollbar{display:none}
+@media(min-width:600px){#tools{justify-content:center}}
+#tools button,#tabs button,.sub button,.play button{flex:none;background:var(--card);border:2px solid rgba(246,217,168,.35);border-radius:25px;min-height:42px;padding:0 15px;font-size:13px;font-weight:600;color:var(--silver);white-space:nowrap}
+#tools button[aria-pressed=true],.sub button[aria-pressed=true]{border-color:var(--gold);color:var(--ink)}
+#tools #opbtn,.play .pri{background:var(--gold);border-color:var(--gold);color:#1E2233}
+#tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(246,217,168,.2)}#tabs::-webkit-scrollbar{display:none}
+#tabs button{display:flex;align-items:center;gap:8px;min-height:44px}
+#tabs button::before{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid var(--lgold);opacity:.8;flex:none}
+#tabs button[aria-selected=true]{border-color:var(--gold);color:var(--ink);border-width:3px}
+#tabs button[aria-selected=true]::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 38%,transparent 42%)}
+#panel{overflow-y:auto;padding:6px 14px calc(28px + env(safe-area-inset-bottom))}
+#panel h2{font-size:21px;margin:6px 0 8px;font-weight:700}
+#panel h3{font-size:11.5px;margin:20px 0 8px;color:var(--lgold);letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+#panel p{margin:0 0 8px;color:var(--silver)}#panel p b{color:var(--ink)}
+.sub{display:flex;gap:6px;margin:4px 0 12px;overflow-x:auto;scrollbar-width:none}
+.sub button{min-height:38px;padding:0 14px}
+.comp{display:grid;gap:8px}.comp button{display:block;width:100%;text-align:left;background:var(--card);border:2px solid rgba(246,217,168,.25);border-radius:16px;padding:11px 14px}
+.comp button b{display:block;font-size:14.5px}.comp button span{display:block;font-size:13.5px;color:var(--silver);margin-top:3px}
+.comp button[aria-pressed=true]{border-color:var(--gold)}.comp button[aria-pressed=true] b{color:var(--gold)}
+.card,table{background:var(--card);border:2px solid rgba(246,217,168,.25);border-radius:16px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden}td,th{padding:9px 10px;border-bottom:1px solid rgba(246,217,168,.15);text-align:left}tr:last-child td{border-bottom:0}
+th{color:var(--lgold);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+td.bad{color:#F09A86;font-weight:700}td.ok{color:var(--ink);font-weight:600}
+.step{background:rgba(30,34,51,.86);border:2px solid rgba(242,184,102,.5);border-left:7px solid var(--gold);border-radius:16px;padding:12px 15px}
+.step .n{font-size:11.5px;color:var(--lgold);font-weight:600;letter-spacing:.2em;text-transform:uppercase}.step b{display:block;font-size:18px;margin:3px 0 5px}.step p{color:var(--ink)!important}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{flex:1;height:4px;border-radius:2px;background:rgba(163,156,146,.35)}.dots i.on{background:var(--gold);box-shadow:0 0 8px rgba(242,184,102,.7)}
+.play{display:flex;gap:6px}.play button{flex:1;padding:0 10px;font-size:13.5px}
+.tog{display:flex;align-items:center;gap:12px;margin:16px 0 4px;background:var(--card);border:2px solid rgba(217,105,79,.5);border-radius:16px;padding:11px 14px}
+.tog input{width:22px;height:22px;accent-color:var(--red)}.tog label{font-weight:600;font-size:14px}
+ul{margin:0;padding:0;list-style:none}li{margin:6px 0;padding-left:26px;position:relative;color:var(--silver)}li b{color:var(--ink)}
+li::before{content:"";position:absolute;left:2px;top:6px;width:12px;height:12px;background:var(--gold);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.note{font-size:12.5px;color:var(--gray)!important;margin-top:16px}
+#tchart{width:100%;height:180px;display:block;margin-top:8px;padding:6px}
+.warn{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--amber);background:rgba(60,32,16,.88);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:14px 0 8px}
+.warn::before{content:"!";flex:none;width:20px;height:18px;background:var(--amber);color:#1a1405;font-weight:800;font-size:12px;text-align:center;line-height:20px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+@media(orientation:landscape) and (max-height:560px){header{padding:6px 14px}.hrow{display:none}.trow{margin-top:0}.tit h1{font-size:17px}#hint{display:none}#tabs button{min-height:38px;font-size:12.5px;padding:0 11px}}
+@media(max-width:380px),(orientation:portrait) and (max-height:640px){.tit .kick{display:none}header{padding:8px 12px}.tit h1{font-size:18px}header img{height:20px}#hint{display:none}#tools button{padding:0 11px;font-size:12px;min-height:38px}#tabs button{min-height:40px;font-size:12.5px;padding:0 11px}}
+@media(orientation:portrait) and (max-height:640px){#app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,40%)}.hrow{display:none}.trow{margin-top:0}}
 </style>
 <div id="app">
-<header><img id="logo" alt="BGL Group"><h1>Disjuntor LTB 145 kV<small>SF6 · tanque vivo · tripolar · simulação didática</small></h1><span id="state">FECHADO</span></header>
+<header><div class="hrow"><img id="logo" alt="BGL Group"><span class="kick">Simulador didático</span></div>
+ <div class="trow"><div class="tit"><span class="kick">SF6 · tanque vivo · tripolar</span><h1>Disjuntor LTB 145 kV</h1></div><span id="state">FECHADO</span></div></header>
 <div id="stage"><canvas id="gl"></canvas><div id="hint">Arraste para girar · pinça para zoom · toque numa peça</div><div id="labels"></div>
 <div id="tools"><button id="opbtn">Abrir (O)</button><button id="exbtn" aria-pressed="false">Explodir</button><button id="cutbtn" aria-pressed="false">Corte</button><button id="rotbtn" aria-pressed="false">Girar</button><button id="viewbtn">Vista: geral</button></div></div>
-<style>
-#tabs{display:flex;gap:4px;padding:6px 8px;background:#191C2A;border-top:1px solid var(--line);overflow-x:auto}
-#tabs button{flex:1 0 auto;background:none;border:0;border-bottom:2.5px solid transparent;padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--mute);min-height:44px}
-#tabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
-#panel{overflow-y:auto;background:var(--panel);padding:14px 16px 28px}
-#panel h2{font-size:19px;margin:4px 0 6px}#panel h3{font-size:14px;margin:18px 0 8px;color:var(--gold)}
-#panel p{margin:0 0 8px;color:#E9E1D6}
-.sub{display:flex;gap:6px;margin-bottom:12px}.sub button{background:#1B1E2C;border:1px solid var(--line);border-radius:18px;padding:7px 13px;font-size:13px;font-weight:600;min-height:36px}.sub button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-.comp{display:grid;gap:6px}.comp button{display:block;width:100%;text-align:left;background:#1B1E2C;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.comp button b{display:block;font-size:14px}.comp button span{font-size:13px;color:var(--mute)}.comp button[aria-pressed=true]{border-color:var(--gold)}.comp button[aria-pressed=true] b{color:var(--gold)}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600;font-size:12.5px}
-td.bad{color:var(--red);font-weight:700}td.ok{color:var(--ink);font-weight:600}
-.step{background:#1B1E2C;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.step .n{font-size:12px;color:var(--gold);font-weight:700}.step b{display:block;font-size:16px;margin:2px 0 4px}
-.dots{display:flex;gap:5px;margin:10px 0}.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--gold)}
-.play{display:flex;gap:6px}.play button{white-space:nowrap;flex:1;background:#1B1E2C;border:1px solid var(--line);border-radius:10px;min-height:44px;font-weight:600;font-size:13.5px}.play button.pri{background:var(--gold);color:#1E2233;border-color:var(--gold)}
-.tog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;background:#1B1E2C;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.tog input{width:20px;height:20px;accent-color:var(--red)}.tog label{font-weight:600;font-size:14px}
-ul{margin:0;padding-left:18px}li{margin:4px 0;color:#E9E1D6}li b{color:var(--ink)}
-.note{font-size:12.5px;color:var(--mute);margin-top:16px}
-#tchart{width:100%;height:170px;display:block;margin-top:6px}
-.warn{border-left:3px solid var(--amber);padding:6px 10px;background:rgba(240,138,75,.08);border-radius:4px;font-size:13.5px;margin:8px 0}
-</style>
 <nav id="tabs" role="tablist">
  <button role="tab" data-m="eq" aria-selected="true">Equipamento</button><button role="tab" data-m="rc" aria-selected="false">Resistência de contato</button><button role="tab" data-m="ir" aria-selected="false">Isolamento</button><button role="tab" data-m="tm" aria-selected="false">Tempos e simultaneidade</button>
 </nav>
 <section id="panel"></section>
 </div>
 
-<style>
-@media(orientation:landscape) and (max-height:560px){header{padding:6px 14px}header small{display:none}header img{height:20px}header h1{font-size:15px}#hint{display:none}#tabs button{min-height:38px;padding:6px 8px;font-size:12.5px}}
-@media(max-width:380px),(orientation:portrait) and (max-height:640px){header small{display:none}header h1{font-size:15px}header img{height:20px}header{padding:8px 12px}#hint{display:none}#tools button{padding:0 10px;font-size:12px;min-height:36px}#tabs button{min-height:40px;padding:8px 8px;font-size:12.5px}#panel{padding:10px 12px 24px}}
-@media(orientation:portrait) and (max-height:640px){#app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,40%)}}
-</style>
 <script>
 /* BGL — monitoramento de acessos do simulador (mesmo banco do site) (sem cookies; identificador anônimo).
    Registra página, tempo na página e origem (Google, Instagram etc.). */
@@ -604,18 +614,18 @@ function renderPanel(){const P=$('panel');let h='';
     h+=`<h2>${esc(T2.t)}</h2><p>Instrumento: <b>${esc(T2.inst)}</b> (genérico)</p><h3>Cenário do ensaio</h3>${stepper(st,S.step)}
     <div class="tog"><input type="checkbox" id="def" ${S.defect[S.mode]?'checked':''}><label for="def">${esc(DEF[S.mode])}</label></div>
     <h3>Resultados registrados</h3>${S.step>=3?table(RES[S.mode](S.defect[S.mode])):'<p class="note">Avance até a medição para ver os resultados.</p>'}
-    ${S.mode==='tm'&&S.step>=2?'<svg id="tchart" aria-label="Gráfico de tempos por polo"></svg>':''}
+    ${S.mode==='tm'&&S.step>=2?'<svg id="tchart" class="card" aria-label="Gráfico de tempos por polo"></svg>':''}
     <h3>Critérios de avaliação</h3><ul>${CRIT[S.mode].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <h3>Problemas típicos e como aparecem</h3><ul>${PROB[S.mode].map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul>
     <div class="warn">Todo ensaio só com o equipamento desenergizado, seccionado e aterrado, seguindo a NR-10 e o procedimento da empresa.</div>`}
   h+=`<p class="note">Simulação didática. Valores ilustrativos; os limites oficiais são os do fabricante e do procedimento da sua empresa. Instrumentos mostrados de forma genérica: siga o manual do modelo em uso.</p>`;
   P.innerHTML=h;bindPanel();drawChart()}
 function drawChart(){const s=$('tchart');if(!s)return;const W=s.clientWidth||320,H=170,d=S.defect.tm;const op=S.step>=3;
-  const tms=op?[22.1,22.4,d?27.8:22.6]:[41.2,41.6,41.9];const X=ms=>40+ms/60*(W-56);let g=`<line x1="40" y1="${H-24}" x2="${W-12}" y2="${H-24}" stroke="#3A4058"/>`;
-  for(const m of [0,20,40,60])g+=`<text x="${X(m)}" y="${H-6}" fill="#B8AFA3" font-size="11" text-anchor="middle">${m} ms</text>`;
-  ['A','B','C'].forEach((n,i)=>{const y=18+i*40,t=tms[i],c=['#E2735B','#E3B341','#8DB8F2'][i];const hi=op?y:y+20,lo=op?y+20:y;
+  const tms=op?[22.1,22.4,d?27.8:22.6]:[41.2,41.6,41.9];const X=ms=>40+ms/60*(W-56);let g=`<line x1="40" y1="${H-24}" x2="${W-12}" y2="${H-24}" stroke="rgba(246,217,168,.3)"/>`;
+  for(const m of [0,20,40,60])g+=`<text x="${X(m)}" y="${H-6}" fill="#A39C92" font-size="11" text-anchor="middle">${m} ms</text>`;
+  ['A','B','C'].forEach((n,i)=>{const y=18+i*40,t=tms[i],c=['#D9694F','#E3B341','#8DB8F2'][i];const hi=op?y:y+20,lo=op?y+20:y;
     g+=`<text x="8" y="${y+15}" fill="#FFF7EC" font-size="13" font-weight="700">${n}</text><path d="M40 ${hi}H${X(t)}V${lo}H${W-12}" fill="none" stroke="${c}" stroke-width="3"/><text x="${X(t)+6}" y="${y-2}" fill="${c}" font-size="11" font-weight="600">${String(t).replace('.',',')} ms</text>`});
-  g+=`<text x="${W-12}" y="12" fill="#B8AFA3" font-size="11" text-anchor="end">${op?'Abertura (O)':'Fechamento (C)'} · ilustrativo</text>`;s.innerHTML=g}
+  g+=`<text x="${W-12}" y="12" fill="#A39C92" font-size="11" text-anchor="end">${op?'Abertura (O)':'Fechamento (C)'} · ilustrativo</text>`;s.innerHTML=g}
 new ResizeObserver(()=>drawChart()).observe($('panel'));
 function bindPanel(){
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;S.step=0;S.play=0;if(S.sub==='func'){if(!S.cut)toggleCut();flyTo(VIEWS[3]);applyFunc()}renderPanel()});
