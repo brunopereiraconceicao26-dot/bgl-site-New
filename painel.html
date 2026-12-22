@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 .periodos{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .periodos button{flex:none;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:999px;padding:6px 14px;font-size:13px}
 .periodos button[aria-pressed="true"]{background:#fff;color:var(--navy-deep);border-color:#fff;font-weight:600}
+.abas{display:flex;gap:4px;padding:10px 0 0;overflow-x:auto;scrollbar-width:none}.abas button{flex:none;border:0;border-bottom:2.5px solid transparent;background:none;color:#c9d4e8;padding:8px 12px;font-size:14px;font-weight:600}.abas button[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
 .filtros{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
 .filtros button{flex:none;border:0;background:rgba(255,255,255,.1);color:#dfe6f3;border-radius:8px;padding:5px 11px;font-size:12.5px;white-space:nowrap}
 .filtros button[aria-pressed="true"]{background:#2a78d6;color:#fff;font-weight:600}
@@ -144,9 +145,10 @@ section+section{margin-top:14px}
 <header class="top"><div class="wrap">
   <div class="row">
     <img src="assets/logo-white.png" alt="BGL Group">
-    <h1>Monitoramento de visitantes<small id="atualizado">—</small></h1>
+    <h1><span id="titulo">Monitoramento de visitantes</span><small id="atualizado">—</small></h1>
     <button class="sair" id="sair">Sair</button>
   </div>
+  <div class="abas" role="tablist" aria-label="O que monitorar"><button role="tab" data-e="site">Site</button><button role="tab" data-e="sim">Monitoramento de simulador</button></div>
   <div class="periodos" role="group" aria-label="Período">
     <button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button><button data-d="180">6 meses</button><button data-d="365">1 ano</button>
   </div>
@@ -162,7 +164,7 @@ section+section{margin-top:14px}
 
   <section class="card">
     <div class="chart-head">
-      <div><h2>Tendência de visitas por origem</h2><div class="sub" id="chartSub"></div></div>
+      <div><h2 id="chartTit">Tendência de visitas por origem</h2><div class="sub" id="chartSub"></div></div>
       <button class="toggle" id="verTabela">Ver tabela</button>
     </div>
     <div class="legend">
@@ -195,19 +197,20 @@ section+section{margin-top:14px}
   </section>
 
   <p class="nota">As visitas feitas deste aparelho depois de entrar no painel não são contadas. Robôs ficam escondidos por padrão: acessos de fora do Brasil vindos de data centers (Meta, Google, Amazon e hospedagens) ou que abrem uma página só e saem na hora. Toque em “🤖 Robôs” para vê-los. Visitantes são identificados de forma anônima, sem cookies e sem dados pessoais.
-  Para separar com precisão o tráfego do Instagram, use na bio o link <span class="mono">bglgroup.com.br/?utm_source=instagram</span>. Histórico guardado por até 13 meses.</p>
+  Para separar com precisão o tráfego do Instagram, use na bio o link <span class="mono">bglgroup.com.br/?utm_source=instagram</span>. Histórico guardado por até 13 meses. Na aba Monitoramento de simulador entram os acessos ao simulador do disjuntor, pela página do site (bglgroup.com.br/simulador) e pelo link da bio (ltb145kv.netlify.app).</p>
 </main>
 </div>
 
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)};
-  var CHAVE='bglPainelSenha', senha=null, dias=90, dados=null, local='todos', robos=false;
+  var CHAVE='bglPainelSenha', senha=null, dias=90, dados=null, local='todos', robos=false, escopo='site';
+  try{escopo=localStorage.getItem('bglPainelEscopo')==='sim'?'sim':'site'}catch(e){}
   try{local=localStorage.getItem('bglPainelLocal')||'todos';robos=localStorage.getItem('bglPainelRobos')==='1'}catch(e){}
   if(['todos','br','ext'].indexOf(local)<0)local='todos';
   var NOMES={google:'Google',instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',whatsapp:'WhatsApp',bing:'Bing',youtube:'YouTube',direto:'Acesso direto',outros:'Outros sites'};
   var COR={google:'var(--s-google)',instagram:'var(--s-insta)'};
-  var PAG={'/':'Início','/eletrica':'Elétrica','/ensaios':'Ensaios e diagnóstico','/telecom':'Telecom','/automacao':'Automação','/seguranca':'CFTV e controle de acesso','/incendio':'Alarme de incêndio','/plataformas':'Plataformas','/empresa':'A BGL','/contato':'Contato','/codigo-de-etica':'Código de ética'};
+  var PAG={'/simulador':'Simulador · página do site','/simulador/netlify':'Simulador · link da bio (Netlify)','/':'Início','/eletrica':'Elétrica','/ensaios':'Ensaios e diagnóstico','/telecom':'Telecom','/automacao':'Automação','/seguranca':'CFTV e controle de acesso','/incendio':'Alarme de incêndio','/plataformas':'Plataformas','/empresa':'A BGL','/contato':'Contato','/codigo-de-etica':'Código de ética'};
   function corDe(s){return COR[s]||'var(--s-outros)'}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function num(n){return (n||0).toLocaleString('pt-BR')}
@@ -221,6 +224,7 @@ section+section{margin-top:14px}
   $('#sair').addEventListener('click',function(){try{localStorage.removeItem(CHAVE)}catch(e){}senha=null;$('#app').hidden=true;$('#login').hidden=false;$('#senha').value=''});
   document.querySelectorAll('.periodos button').forEach(function(b){b.addEventListener('click',function(){dias=+b.dataset.d;carregar()})});
   document.querySelectorAll('.filtros [data-l]').forEach(function(b){b.addEventListener('click',function(){local=b.dataset.l;try{localStorage.setItem('bglPainelLocal',local)}catch(e){}carregar()})});
+  document.querySelectorAll('.abas [data-e]').forEach(function(b){b.addEventListener('click',function(){escopo=b.dataset.e;try{localStorage.setItem('bglPainelEscopo',escopo)}catch(e){}carregar()})});
   $('#robos').addEventListener('click',function(){robos=!robos;try{localStorage.setItem('bglPainelRobos',robos?'1':'0')}catch(e){}carregar()});
 
   function carregar(doLogin){
@@ -228,8 +232,10 @@ section+section{margin-top:14px}
     document.querySelectorAll('.periodos button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.d===dias)});
     document.querySelectorAll('.filtros [data-l]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===local)});
     $('#robos').setAttribute('aria-pressed',robos);
+    document.querySelectorAll('.abas [data-e]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.e===escopo)});
+    var sim=escopo==='sim';$('#titulo').textContent=sim?'Monitoramento de simulador':'Monitoramento de visitantes';$('#chartTit').textContent=sim?'Acessos ao simulador por origem':'Tendência de visitas por origem';document.title=(sim?'Simulador':'Painel de visitantes')+' · BGL Group';
     $('#conteudo').classList.add('carregando');
-    fetch('/api/painel?dias='+dias+'&local='+local+'&robos='+(robos?1:0),{headers:{'x-painel-senha':senha},cache:'no-store'})
+    fetch('/api/painel?dias='+dias+'&local='+local+'&robos='+(robos?1:0)+'&escopo='+escopo,{headers:{'x-painel-senha':senha},cache:'no-store'})
       .then(function(r){if(r.status===401)throw 'senha';if(!r.ok)throw 'falha';return r.json()})
       .then(function(d){
         try{localStorage.setItem(CHAVE,senha);localStorage.setItem('bglNoTrack','1')}catch(e){}
@@ -254,7 +260,7 @@ section+section{margin-top:14px}
     $('#atualizado').textContent='Atualizado '+new Date(d.gerado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
     var k=[
       ['Visitantes únicos',num(a.visitantes),delta(a.visitantes,b.visitantes)],
-      ['Visitas',num(a.sessoes),delta(a.sessoes,b.sessoes)],
+      [escopo==='sim'?'Acessos ao simulador':'Visitas',num(a.sessoes),delta(a.sessoes,b.sessoes)],
       ['Páginas vistas',num(a.paginas),delta(a.paginas,b.paginas)],
       ['Tempo médio por visita',tempo(a.tempo_medio),delta(a.tempo_medio,b.tempo_medio)],
       ['<i class="dot" style="background:var(--s-google)"></i>Vindos do Google',num(a.google)+' <small style="font-size:14px;color:var(--ink-3)">'+pct(a.google,a.sessoes)+'%</small>',delta(a.google,b.google)],

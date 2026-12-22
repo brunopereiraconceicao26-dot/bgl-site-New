@@ -1,0 +1,1219 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#191C2A;color:#FFF7EC}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Disjuntor LTB 145 kV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: viewport 3D (com modos de ensaio, visor do instrumento e legendas) + painel técnico lateral */
+:root{
+  --bg:#191C2A; --panel:#232838; --fg:#FFF7EC; --muted:#A39C92; --line:#3A3F55;
+  --accent:#F2B866; --accent-ink:#1E2233; --hl:#F2B866; --steel:#D8CFC2; --chip:#2C3246; --scene:#363D58; --ground:#3E3C3E;
+  --ok:#8DB8F2; --warn:#F08A4B; --bad:#D9694F; --screen:#2A1E0C; --screen-fg:#F2B866; color-scheme:dark;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#191C2A; --panel:#232838; --fg:#FFF7EC; --muted:#A39C92; --line:#3A3F55;
+  --accent:#F2B866; --accent-ink:#1E2233; --hl:#F2B866; --steel:#D8CFC2; --chip:#2C3246; --scene:#363D58; --ground:#3E3C3E;
+  --ok:#8DB8F2; --warn:#F08A4B; --bad:#D9694F; --screen:#2A1E0C; --screen-fg:#F2B866; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#191C2A; --panel:#232838; --fg:#FFF7EC; --muted:#A39C92; --line:#3A3F55;
+  --accent:#F2B866; --accent-ink:#1E2233; --hl:#F2B866; --steel:#D8CFC2; --chip:#2C3246; --scene:#363D58; --ground:#3E3C3E;
+  --ok:#8DB8F2; --warn:#F08A4B; --bad:#D9694F; --screen:#2A1E0C; --screen-fg:#F2B866; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+#stage{position:relative;min-width:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='145.5'%3E%3Cg fill='none' stroke='%23F6D9A8' stroke-opacity='.05'%3E%3Cpath d='M42 0L84 24.25V72.75L42 97L0 72.75V24.25Z'/%3E%3Cpath d='M0 72.75L42 97V145.5M84 72.75L42 97'/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(ellipse 90% 45% at 50% 100%,rgba(233,169,79,.22),rgba(233,169,79,0) 70%),radial-gradient(ellipse 120% 70% at 50% 36%,#5E6886 0%,#363D58 45%,#1D2031 100%);overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.hud{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud-l{display:flex;flex-direction:column;gap:8px;min-width:0}
+.brand .logo{display:block;height:52px;width:auto;opacity:.92;margin-bottom:8px}
+.wm{position:absolute;right:-40px;bottom:-30px;width:300px;opacity:.05;pointer-events:none}
+.x{}@media (max-width:820px){.brand .logo{height:42px}.wm{width:220px}}
+.brand em{display:block;font-style:normal;font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.22em;color:var(--steel);margin-bottom:2px}
+.brand b{display:block;color:var(--fg);font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:.02em;line-height:1}
+.brand span{font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.modes{display:flex;gap:4px;pointer-events:auto;overflow-x:auto;max-width:100%;padding-bottom:2px;scrollbar-width:none}
+.modes button{flex:none;font:500 12.5px var(--f-body);height:32px;padding:0 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.modes button[aria-selected="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.hud-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.state{font-family:var(--f-mono);font-size:12px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);border-radius:4px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.state .pos{font-weight:500;letter-spacing:.08em}
+.state .pos.on{color:var(--bad)}.state .pos.off{color:var(--ok)}
+.state .spr{color:var(--muted);font-size:11px}
+.visor{pointer-events:auto;width:min(350px,calc(100vw - 32px));background:var(--screen);color:var(--screen-fg);border-radius:8px;border:1px solid #000;box-shadow:0 2px 0 rgba(0,0,0,.25);font-family:var(--f-mono);padding:8px 10px 10px}
+.visor .vh{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#C9A36A}
+.visor .big{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:2px}
+.visor .big small{font-size:16px;color:#C9A36A}
+.visor .row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#F6D9A8;font-variant-numeric:tabular-nums}
+.visor .st{font-size:11px;margin-top:4px;color:#C9A36A}
+.visor .st.on{color:#ffd166}
+.visor canvas{display:block;width:100%;height:56px;margin-top:6px}
+.visor svg{display:block;width:100%;height:auto;margin-top:4px}
+.tools{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools button,.slide{font:500 13px var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:8px}
+.tools button{cursor:pointer}
+.tools button:hover{border-color:var(--muted)}
+button:focus-visible,.slide input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools button[aria-pressed="true"],.cap-ctl button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+#btnOp{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-width:118px;justify-content:center}
+#btnOp:disabled{opacity:.55;cursor:wait}
+.slide{flex:1 1 200px;max-width:320px}
+.slide input{flex:1;min-width:60px;accent-color:var(--accent)}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:20px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.toast{position:absolute;left:50%;top:46%;transform:translateX(-50%);background:var(--fg);color:var(--panel);font-size:13px;padding:7px 12px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:90%}
+.toast.show{opacity:1}
+.cap{position:absolute;backdrop-filter:blur(6px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.cap-top{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;flex-wrap:wrap}
+.cap-top b{color:var(--accent);font-weight:600}
+.cap-legend{display:flex;gap:10px;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.cap-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.cap-legend i.thin{height:2px}
+.cap-legend i.dot{width:8px;height:8px;border-radius:50%}
+#capText{margin:6px 0 8px;font-size:15px;line-height:1.45;max-width:80ch;min-height:2.9em}
+#capText b{color:var(--accent);font-weight:600}
+.cap-bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.cap-bar span{display:block;height:100%;background:var(--accent);width:0}
+.cap-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cap-ctl button{font:500 13px var(--f-body);height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
+.cap-ctl #cPlay{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:120px}
+.cap-ctl .sp{flex:1}
+
+#panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+#eqPanel{display:flex;flex-direction:column;min-height:0;flex:1}
+#info,.tp-head{padding:18px max(18px,env(safe-area-inset-right,0px)) 16px 18px;border-bottom:1px solid var(--line)}
+.cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+#info h2,.tp-head h2{font-family:var(--f-display);font-weight:600;font-size:26px;line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+#info p,.tp-head p{margin:0;max-width:62ch}
+#info .mat{margin-top:10px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+#info .acts{display:flex;gap:8px;margin-top:12px}
+#info .acts button{font:500 12px var(--f-body);height:30px;padding:0 10px;border-radius:5px;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
+#info .acts button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:11px 4px;font:500 13px var(--f-body);color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.pane{overflow:auto;flex:1;padding:6px 0 24px;min-height:0}
+.grp{padding:12px 18px 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 18px;font:400 14px var(--f-body);color:var(--fg);cursor:pointer}
+.item:hover{background:var(--chip)}
+.item.sel{background:var(--chip);box-shadow:inset 3px 0 0 var(--accent)}
+.item .n{font-family:var(--f-mono);font-size:11px;color:var(--muted);width:24px;flex:none}
+.item .q{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.item.off{opacity:.45}
+.spec{padding:10px 18px}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:last-child{text-align:right;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.spec h3,.how h3,.tp-sec h3{font-family:var(--f-display);font-weight:600;font-size:19px;margin:14px 0 6px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.how{padding:6px 18px;max-width:62ch}
+.how ol{padding-left:20px;margin:6px 0}
+.how li{margin:6px 0}
+
+#testPanel{overflow:auto;flex:1;min-height:0}
+.tp-sec{padding:4px 18px 10px;border-bottom:1px solid var(--line)}
+.tp-sec p{margin:6px 0;max-width:62ch}
+.scen{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px}
+.scen button{text-align:left;background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:8px 10px;cursor:pointer;color:var(--fg);font:400 13px var(--f-body)}
+.scen button b{display:block;font-weight:600;font-size:13.5px}
+.scen button span{color:var(--muted);font-size:12px}
+.scen button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+.res td{padding:6px 0;border-bottom:1px solid var(--line)}
+.res td.v{text-align:right;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res td.s{width:72px;text-align:right}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;letter-spacing:.03em}
+.chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.chip.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.empty{color:var(--muted);font-size:13px}
+.diag dl{margin:4px 0;display:grid;grid-template-columns:1fr;gap:2px}
+.diag dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:8px}
+.diag dd{margin:0}
+.prob{font-size:13px}
+.prob div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.prob div:last-child{border-bottom:0}
+.prob b{font-weight:600}
+
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
+  #stage{height:66svh;min-height:420px}
+  #app.testing #stage{height:84svh;min-height:560px}
+  #panel{border-left:0;border-top:1px solid var(--line)}
+  .pane,#testPanel{overflow:visible}
+  .brand b{font-size:22px}
+  .hud{flex-direction:column}
+  .hud-r{align-items:stretch;width:100%}
+  .state{flex-direction:row;justify-content:space-between;align-self:flex-end}
+  .visor{width:100%}
+  .visor .big{font-size:28px}
+  #capText{font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){.hint,.toast{transition:none}}
+</style>
+
+<div id="app">
+  <section id="stage" aria-label="Modelo 3D do disjuntor">
+    <img class="wm" src="data:image/png;base64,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" alt=""><canvas id="c"></canvas>
+    <div class="hud">
+      <div class="hud-l">
+        <div class="brand"><img class="logo" src="data:image/png;base64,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" alt="BGL Group · Tecnologia &amp; Soluções"><b>LTB 145 kV</b><span>Disjuntor SF6 · tanque vivo · tripolar</span></div>
+        <div class="modes" role="tablist" id="modes">
+          <button type="button" role="tab" data-m="equip" aria-selected="true">Equipamento</button>
+          <button type="button" role="tab" data-m="cr" aria-selected="false">Resistência de contato</button>
+          <button type="button" role="tab" data-m="ir" aria-selected="false">Isolamento</button>
+          <button type="button" role="tab" data-m="tm" aria-selected="false">Tempos e simultaneidade</button>
+        </div>
+      </div>
+      <div class="hud-r">
+        <div class="state"><span class="pos on" id="pos">FECHADO</span><span class="spr" id="spr">mola de fechamento carregada</span></div>
+        <div class="visor" id="visor" hidden></div>
+      </div>
+    </div>
+    <div class="hint" id="hint">Arraste para girar · pinça/roda para zoom · toque numa peça</div>
+    <div class="toast" id="toast"></div>
+    <div class="tools" id="tools">
+      <button id="btnOp" type="button">Abrir (O)</button>
+      <label class="slide" for="explode">Explodir <input id="explode" type="range" min="0" max="100" value="0"></label>
+      <button id="btnCut" type="button" aria-pressed="false">Corte</button>
+      <button id="btnSpin" type="button" aria-pressed="false">Girar</button>
+      <button id="btnReset" type="button">Vista</button>
+    </div>
+    <div class="cap" id="cap" hidden>
+      <div class="cap-top"><b id="capStep">Passo 1/10</b><span class="cap-legend" id="capLegend"></span></div>
+      <p id="capText"></p>
+      <div class="cap-bar"><span id="capBar"></span></div>
+      <div class="cap-ctl">
+        <button type="button" id="cPrev">◀ Anterior</button>
+        <button type="button" id="cPlay">▶ Reproduzir</button>
+        <button type="button" id="cNext">Próximo ▶</button>
+        <span class="sp"></span>
+        <button type="button" id="cCut" aria-pressed="false">Corte</button>
+        <button type="button" id="cView">Vista</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div id="eqPanel">
+      <div id="info"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-list" aria-selected="true">Componentes</button>
+        <button class="tab" role="tab" id="t-spec" aria-selected="false">Dados</button>
+        <button class="tab" role="tab" id="t-how" aria-selected="false">Funcionamento</button>
+      </div>
+      <div class="pane" id="p-list"></div>
+      <div class="pane" id="p-spec" hidden>
+        <div class="spec">
+          <h3>Dados nominais típicos</h3>
+          <table class="kv">
+            <tr><td>Tensão nominal (Ur)</td><td>145 kV</td></tr>
+            <tr><td>Freq. industrial 1 min</td><td>275 kV</td></tr>
+            <tr><td>Impulso atmosférico (BIL)</td><td>650 kV</td></tr>
+            <tr><td>Frequência</td><td>50 / 60 Hz</td></tr>
+            <tr><td>Corrente nominal (Ir)</td><td>até 3150 A</td></tr>
+            <tr><td>Corrente de interrupção (Isc)</td><td>até 40 kA</td></tr>
+            <tr><td>Corrente de estabelecimento</td><td>104 kA crista</td></tr>
+            <tr><td>Duração de curto-circuito</td><td>3 s</td></tr>
+            <tr><td>Sequência de operação</td><td>O-0,3s-CO-3min-CO</td></tr>
+            <tr><td>Tempo de interrupção</td><td>≈ 40 ms (2–3 ciclos)</td></tr>
+            <tr><td>Quebras por pólo</td><td>1</td></tr>
+            <tr><td>Princípio de extinção</td><td>auto-puffer (SF6)</td></tr>
+            <tr><td>Pressão SF6 nominal (20 °C)</td><td>≈ 0,70 MPa abs</td></tr>
+            <tr><td>Mecanismo</td><td>a molas, tipo BLK</td></tr>
+            <tr><td>Operação</td><td>tripolar (ou monopolar)</td></tr>
+            <tr><td>Distância entre fases</td><td>≈ 2,0 m (modelo)</td></tr>
+          </table>
+          <p class="note">Valores típicos da família LTB 145 para estudo. Pressões de alarme e bloqueio, correntes e tempos variam por versão: confirme sempre na placa de identificação e no manual. O modelo 3D é didático, com proporções aproximadas.</p>
+        </div>
+      </div>
+      <div class="pane" id="p-how" hidden>
+        <div class="how">
+          <h3>Fechamento (C)</h3>
+          <ol>
+            <li>A bobina de fechamento (Y3) solta o trinco da mola de fechamento.</li>
+            <li>A mola gira o eixo principal; o came empurra a haste de saída, que move a haste de interligação e as alavancas.</li>
+            <li>As hastes isolantes sobem e o cilindro móvel encontra os dedos de contato. Ao mesmo tempo a mola de abertura é comprimida e travada.</li>
+            <li>O motor recarrega a mola de fechamento. Enquanto isso o disjuntor já pode abrir: daí a sequência O-0,3s-CO.</li>
+          </ol>
+          <h3>Abertura (O) e extinção do arco</h3>
+          <ol>
+            <li>A bobina de abertura (Y1 ou Y2) solta o trinco; a mola de abertura puxa os três pólos para baixo.</li>
+            <li>Os contatos principais se separam primeiro, sem arco. A corrente passa para o pino e a tulipa de arco.</li>
+            <li>Na separação dos contatos de arco forma-se o arco. O cilindro de sopro comprime o gás contra o pistão fixo.</li>
+            <li>Com correntes altas, o próprio arco aquece o volume térmico e eleva a pressão (auto-puffer). Com correntes baixas, trabalha a compressão mecânica.</li>
+            <li>No zero de corrente, o jato de SF6 resfria e desioniza o canal, e a rigidez dielétrica se recupera mais rápido que a tensão de restabelecimento.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div id="testPanel" hidden>
+      <div class="tp-head"><div class="cat" id="tpCat"></div><h2 id="tpTitle"></h2><p id="tpObj"></p></div>
+      <div class="tp-sec"><h3>Cenário do ensaio</h3><div class="scen" id="tpScen"></div></div>
+      <div class="tp-sec"><h3>Resultados registrados</h3><div id="tpRes"></div></div>
+      <div class="tp-sec diag" id="tpDiag"></div>
+      <div class="tp-sec"><h3>Critérios de avaliação</h3><div id="tpCrit"></div></div>
+      <div class="tp-sec"><h3>Problemas típicos e como aparecem</h3><div class="prob" id="tpProb"></div></div>
+      <div class="tp-sec"><p class="note">Simulação didática. Valores ilustrativos; os limites oficiais são os do fabricante e do procedimento da sua empresa. Instrumentos representados de forma genérica: siga o manual do modelo que você usa (bornes, corrente máxima, cabos e acessórios).</p></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const V3=THREE.Vector3, V2=THREE.Vector2;
+const stage=document.getElementById('stage'), canvas=document.getElementById('c'), app=document.getElementById('app');
+const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=(v,d)=>Number(v).toFixed(d).replace('.',',');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+
+/* ---------- renderer / scene ---------- */
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setClearColor(0x000000,0);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.05,100);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.5;controls.maxDistance=22;controls.maxPolarAngle=Math.PI*0.53;
+const HOME={pos:new V3(6.2,4.4,7.6),tgt:new V3(0,2.9,0)};
+scene.add(new THREE.HemisphereLight(0xf4f7fb,0x5a5248,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(5,9,7);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xcfe0ff,0.35);fill.position.set(-6,3,-5);scene.add(fill);
+const front=new THREE.DirectionalLight(0xffffff,0.25);front.position.set(0,2,9);scene.add(front);
+
+/* ---------- materials ---------- */
+const clipPlane=new THREE.Plane(new V3(0,0,-1),0);
+const shellMats=new Set();
+function mat(color,o={}){
+  const m=new THREE.MeshStandardMaterial({color,metalness:o.m??0.2,roughness:o.r??0.6,side:(o.shell||o.ds)?THREE.DoubleSide:THREE.FrontSide,transparent:o.t!=null,opacity:o.t??1,map:o.map||null});
+  if(o.e!=null){m.emissive=new THREE.Color(o.e);m.emissiveIntensity=o.ei??.6;}
+  if(o.shell)shellMats.add(m);return m;
+}
+const M={
+  alu:mat(0xaab2ba,{m:.45,r:.38,shell:true}),aluS:mat(0xb3bac1,{m:.45,r:.36}),
+  ins:mat(0x8b959b,{m:0,r:.82,shell:true}),
+  steel:mat(0x7f888f,{m:.5,r:.52}),steelSh:mat(0x7f888f,{m:.5,r:.52,shell:true}),
+  galv:mat(0x9aa1a5,{m:.35,r:.62}),galvSh:mat(0x9aa1a5,{m:.35,r:.62,shell:true}),
+  cu:mat(0xc7875a,{m:.6,r:.3}),cuSh:mat(0xc7875a,{m:.6,r:.3,shell:true}),
+  silver:mat(0xd5dadd,{m:.65,r:.24}),ptfe:mat(0xeee8da,{m:0,r:.5,ds:true}),
+  frp:mat(0xd2a548,{m:.05,r:.42}),wcu:mat(0x5b524b,{m:.55,r:.38}),
+  spring:mat(0x34414b,{m:.6,r:.38}),dark:mat(0x2a2f34,{m:.3,r:.6}),
+  cab:mat(0xc6cbc6,{m:.2,r:.58}),cabIn:mat(0xb7bdb8,{m:.15,r:.7,ds:true}),
+  coil:mat(0x8b2a20,{m:.2,r:.5}),zeo:mat(0xbcaa84,{r:.95}),
+  oil:mat(0xb88a2c,{m:.5,r:.35}),motor:mat(0x3f5566,{m:.4,r:.45}),
+  concrete:mat(0xa39f96,{r:.95}),glass:mat(0x9fc3d6,{t:.25,r:.1}),
+  rail:mat(0xb9bfc3,{m:.6,r:.3}),term:mat(0x8a96a0,{r:.6}),termB:mat(0x3d6fa8,{r:.6}),
+  // falhas simuladas
+  dirty:mat(0x6e5a3e,{m:0,r:.95,shell:true}),worn:mat(0x7a3b2a,{m:.4,r:.5,e:0xb8312a,ei:.55}),
+  hot:mat(0xd9692a,{m:.3,r:.4,e:0xff5a1f,ei:.9}),wet:mat(0x3e6f8f,{m:.1,r:.3,e:0x1f5a8f,ei:.5}),
+  soot:mat(0x2b2724,{m:.1,r:.9,ds:true}),
+  // ensaios
+  rubber:mat(0x24282b,{r:.95}),gy:mat(0xd4a017,{r:.5}),cond:mat(0xa9b0b6,{m:.55,r:.4})
+};
+const arcMat=new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+
+/* ---------- helpers ---------- */
+function cylY(r,h,y0,m,x=0,z=0,seg=32,rTop,open){const o=new THREE.Mesh(new THREE.CylinderGeometry(rTop??r,r,h,seg,1,!!open),m);o.position.set(x,y0+h/2,z);return o;}
+function cylX(r,len,x0,y,z,m,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),m);o.rotation.z=Math.PI/2;o.position.set(x0+len/2,y,z);return o;}
+function cylZ(r,len,x,y,z0,m,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z0+len/2);return o;}
+function box(sx,sy,sz,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);return o;}
+function ring(R,r,y,m,x=0,z=0){const o=new THREE.Mesh(new THREE.TorusGeometry(R,r,12,48),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);return o;}
+function strut(a,b,sx,sz,m){const d=new V3().subVectors(b,a);const o=new THREE.Mesh(new THREE.BoxGeometry(sx,d.length(),sz),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());return o;}
+function helix(r,h,turns,wire,m){const pts=[],N=Math.round(turns*28);for(let i=0;i<=N;i++){const a=i/N*turns*Math.PI*2;pts.push(new V3(r*Math.cos(a),i/N*h,r*Math.sin(a)));}return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N*2,wire,8,false),m);}
+function insulatorGeo(h,rc,rs1,rs2,pitch,rin){
+  const p=[new V2(rin,0),new V2(rc+.012,0),new V2(rc,.035)];let y=.06,k=0;
+  while(y<h-.09){const rs=k%2?rs2:rs1;p.push(new V2(rc,y),new V2(rs,y+.007),new V2(rs,y+.014),new V2(rc,y+.034));y+=pitch;k++;}
+  p.push(new V2(rc,h-.035),new V2(rc+.012,h),new V2(rin,h),new V2(rin,0));return new THREE.LatheGeometry(p,56);
+}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.userData={c,x};return t;}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.lineTo(X+W-R,Y);x.arcTo(X+W,Y,X+W,Y+R,R);x.lineTo(X+W,Y+H-R);x.arcTo(X+W,Y+H,X+W-R,Y+H,R);x.lineTo(X+R,Y+H);x.arcTo(X,Y+H,X,Y+H-R,R);x.lineTo(X,Y+R);x.arcTo(X,Y,X+R,Y,R);x.closePath();}
+function label(text,bg,fg,w=.3){const t=canvasTex(320,110,(x)=>{x.fillStyle=bg;rr(x,6,6,308,98,22);x.fill();x.fillStyle=fg;x.font='600 52px "IBM Plex Sans",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,160,58);});
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w,w*110/320,1);s.renderOrder=20;s.userData.noPick=true;return s;}
+
+/* ---------- registry ---------- */
+const TYPES={},ORDER=[],ALL=[];
+function def(id,name,cat,desc,matl){TYPES[id]={id,name,cat,desc,matl,groups:[]};ORDER.push(id);}
+function part(id,parent,ex,mv,pole){const g=new THREE.Group();g.userData={type:id,ex:new V3(...(ex||[0,0,0])),mv:mv?new V3(...mv):null,pole:pole??null};parent.add(g);TYPES[id].groups.push(g);ALL.push(g);return g;}
+const CAT={A:'Câmara de interrupção',B:'Isolação e invólucros',C:'Acionamento e transmissão',D:'Mecanismo a molas (armário)',E:'Sistema de gás SF6',F:'Estrutura e conexões'};
+def('fix_arc','Contato de arco fixo (pino)',CAT.A,'Pino de liga tungstênio-cobre. Com a tulipa móvel, conduz o arco durante a separação e protege os contatos principais contra erosão.','W-Cu sinterizado');
+def('main_fingers','Contatos principais fixos (dedos)',CAT.A,'Coroa de dedos de cobre prateado, apertados por mola anelar contra o cilindro móvel. Conduzem a corrente nominal com o disjuntor fechado e se separam antes dos contatos de arco.','Cobre prateado, mola inox');
+def('mov_arc','Contato de arco móvel (tulipa)',CAT.A,'Tulipa de W-Cu dentro do bocal. É o último ponto a se separar na abertura e o primeiro a tocar no fechamento.','W-Cu sinterizado');
+def('nozzle','Bocal de sopro',CAT.A,'Bocal isolante que conduz o jato de SF6 sobre o arco. A ablação do PTFE pelo arco ajuda a elevar a pressão de sopro.','PTFE com carga');
+def('puffer','Cilindro de sopro / contato principal móvel',CAT.A,'Cilindro de cobre prateado que desliza sobre o pistão fixo. Na abertura comprime o SF6 e o força pelo bocal. Fechado, encosta nos dedos e conduz a corrente.','Cobre prateado');
+def('heat_vol','Volume térmico (auto-puffer)',CAT.A,'Câmara onde a energia do próprio arco aquece e pressuriza o gás em correntes altas, permitindo um mecanismo menor.','Aço inox / alumínio');
+def('piston','Pistão fixo e válvulas',CAT.A,'Pistão estacionário com válvulas de retenção e de alívio. Controla o enchimento do volume de compressão e limita a sobrepressão.','Alumínio, válvulas de aço');
+def('contact_rod','Haste de contato',CAT.A,'Liga o cilindro móvel à haste isolante e passa pela guia na carcaça do pólo.','Liga de cobre prateada');
+def('transfer','Contato de transferência de corrente',CAT.A,'Contato deslizante de lamelas que leva a corrente da haste móvel para a carcaça e o terminal inferior.','Lamelas de Cu-Be prateadas');
+def('shield_up','Blindagem superior',CAT.A,'Anel que uniformiza o campo elétrico no lado do contato fixo e evita descargas parciais.','Alumínio polido');
+def('shield_low','Blindagem inferior',CAT.A,'Anel de controle de campo no lado do pistão fixo.','Alumínio polido');
+def('fix_carrier','Suporte do contato fixo',CAT.A,'Tubo condutor que sustenta os contatos fixos e leva a corrente até a tampa e o terminal superior.','Alumínio');
+def('filter','Filtro dessecante',CAT.A,'Adsorvente que retém umidade e produtos de decomposição do SF6 gerados pelo arco.','Zeólita');
+def('bc_ins','Isolador da câmara de interrupção',CAT.B,'Isolador oco que encerra a câmara com SF6 sob pressão e isola entre os terminais com o pólo aberto.','Porcelana ou composto com silicone');
+def('sup_ins','Isolador-suporte',CAT.B,'Isolador oco que eleva o pólo ao potencial da linha e isola em relação à terra. Dentro corre a haste isolante, imersa em SF6.','Porcelana ou composto');
+def('mech_housing','Carcaça do pólo (caixa intermediária)',CAT.B,'Peça fundida entre o isolador-suporte e a câmara. Abriga a guia da haste e o contato de transferência e sustenta o terminal inferior.','Alumínio fundido');
+def('top_cover','Tampa superior',CAT.B,'Fecha a câmara pelo topo, sustenta o filtro e o terminal superior.','Alumínio fundido');
+def('up_term','Terminal de AT superior',CAT.F,'Placa plana de 4 furos (padrão NEMA) para a conexão da linha.','Alumínio');
+def('lower_term','Terminal de AT inferior',CAT.F,'Segundo terminal do pólo, na carcaça intermediária.','Alumínio');
+def('pull_rod','Haste isolante de manobra',CAT.C,'Haste de fibra de vidro com epóxi que leva o movimento do mecanismo, no potencial de terra, ao contato móvel, no potencial da linha.','Fibra de vidro + epóxi');
+def('levers','Alavancas de acionamento',CAT.C,'Alavancas dentro da viga que convertem o curso da haste de interligação no curso vertical das hastes isolantes.','Aço forjado');
+def('link_rods','Haste de interligação dos pólos',CAT.C,'Barra que acopla os três pólos ao mecanismo único para operação tripolar.','Tubo de aço galvanizado');
+def('op_spring','Mola de abertura',CAT.C,'Mola comprimida durante o fechamento. Quando o trinco de abertura é solto, ela abre os três pólos.','Aço-mola');
+def('out_shaft','Haste de saída do mecanismo',CAT.C,'Transmite o movimento do eixo principal do armário para as alavancas na viga.','Aço');
+def('close_spring','Mola de fechamento',CAT.D,'Guarda a energia do fechamento e, ao fechar, também comprime a mola de abertura.','Aço-mola');
+def('motor','Motor de carregamento',CAT.D,'Recarrega a mola de fechamento logo após cada fechamento.','Motor universal CC/CA');
+def('gearbox','Redutor',CAT.D,'Reduz a rotação do motor e aplica torque à catraca do eixo.','Aço, carcaça de alumínio');
+def('cam_shaft','Eixo principal, came e catraca',CAT.D,'Recebe a energia da mola de fechamento e, pelo came, empurra a haste de saída.','Aço temperado');
+def('coils','Bobinas de fechamento e abertura',CAT.D,'Bobina de fechamento (Y3) e duas de abertura (Y1 e Y2, redundantes) que soltam os trincos por comando elétrico.','Cobre esmaltado');
+def('damper','Amortecedor',CAT.D,'Amortecedor hidráulico que absorve a energia no fim de curso.','Corpo de aço, óleo');
+def('aux_sw','Contatos auxiliares',CAT.D,'Contatos NA/NF que informam a posição do disjuntor e cortam a corrente das bobinas ao fim da manobra.','Contatos prateados');
+def('counter','Contador de operações',CAT.D,'Conta cada fechamento para o planejamento de manutenção.','Mecânico');
+def('pos_ind','Indicador de posição',CAT.D,'Disco ligado ao eixo: "I" vermelho com o disjuntor fechado, "O" azul aberto.','Mecânico');
+def('heater','Resistência anticondensação',CAT.D,'Mantém o armário acima do ponto de orvalho.','Resistor aletado');
+def('terminals','Régua de bornes',CAT.D,'Bornes para comando, sinalização e alimentação. É aqui que o analisador de tempos se liga às bobinas.','Poliamida, trilho DIN');
+def('loc_rem','Chave Local / Remoto',CAT.D,'Seleciona se o comando vem do painel local ou da sala de controle.','Comutador rotativo');
+def('cab_body','Armário do mecanismo',CAT.D,'Invólucro para intempérie que abriga o mecanismo e o comando.','Alumínio ou aço inox');
+def('cab_door','Porta com visor',CAT.D,'Porta com visor para o indicador de posição e o contador.','Alumínio, policarbonato');
+def('gas_pipe','Tubulação de gás',CAT.E,'Interliga os três pólos num único sistema de gás.','Aço inox');
+def('density','Densímetro de SF6',CAT.E,'Manômetro compensado em temperatura com contatos de alarme e de bloqueio por baixa densidade.','Corpo inox');
+def('fill_valve','Válvula de enchimento',CAT.E,'Conexão para enchimento, reposição e coleta de amostras de SF6.','Aço inox');
+def('beam','Viga suporte',CAT.F,'Sustenta os três pólos e aloja as alavancas e a haste de interligação.','Aço galvanizado');
+def('legs','Colunas da estrutura',CAT.F,'Duas colunas com mãos-francesas e placas de base chumbadas na fundação.','Aço galvanizado');
+def('earth','Terminais de aterramento',CAT.F,'Ligam a estrutura à malha de terra. Também servem de ponto de terra para os instrumentos de ensaio.','Cobre estanhado');
+
+/* ---------- build breaker ---------- */
+const PX=[-2,0,2],STROKE=0.16;
+const arcs=[],POLE=[];
+function buildPole(px,i){
+  const P=new THREE.Group();P.position.x=px;scene.add(P);const R={};let g;
+  g=part('sup_ins',P,[0,-.25,-.95],null,i);
+  {const s=new THREE.Mesh(insulatorGeo(1.38,.075,.15,.122,.05,.055),M.ins);s.position.y=2.6;g.add(s);R.sup=s;
+   g.add(cylY(.15,.05,2.6,M.alu));g.add(cylY(.15,.05,3.93,M.alu));
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2;g.add(cylY(.011,.03,2.65,M.steel,Math.cos(a)*.13,Math.sin(a)*.13,8));}}
+  g=part('pull_rod',P,[.42,-.3,0],[0,-STROKE,0],i);
+  R.rod=cylY(.02,1.5,2.52,M.frp,0,0,16);g.add(R.rod);g.add(cylY(.03,.08,2.45,M.steel,0,0,16));g.add(cylY(.03,.08,3.98,M.steel,0,0,16));
+  g.add(box(.012,.07,.05,-.016,2.43,0,M.steel));g.add(box(.012,.07,.05,.016,2.43,0,M.steel));
+  g=part('mech_housing',P,[0,-.2,-.6],null,i);
+  g.add(cylY(.17,.32,3.98,M.alu,0,0,40));g.add(cylY(.2,.035,3.98,M.alu,0,0,40));g.add(cylY(.2,.035,4.265,M.alu,0,0,40));
+  g.add(box(.12,.16,.15,.2,4.14,0,M.alu));
+  for(let k=0;k<4;k++){const a=k/4*Math.PI*2+Math.PI/4;const b=box(.03,.24,.018,Math.cos(a)*.18,4.14,Math.sin(a)*.18,M.alu);b.rotation.y=-a;g.add(b);}
+  g=part('lower_term',P,[.5,-.2,0],null,i);
+  g.add(box(.022,.13,.11,.27,4.14,0,M.aluS));
+  for(const dy of[-.035,.035])for(const dz of[-.032,.032])g.add(cylX(.009,.026,.257,4.14+dy,dz,M.dark,10));
+  g=part('transfer',P,[-.45,-.2,0],null,i);
+  g.add(cylY(.048,.11,4.07,M.silver,0,0,24,.048,true));g.add(ring(.05,.006,4.1,M.cu));g.add(ring(.05,.006,4.15,M.cu));
+  g=part('contact_rod',P,[.38,.18,0],[0,-STROKE,0],i);g.add(cylY(.024,.56,4.06,M.silver,0,0,20));
+  g=part('bc_ins',P,[0,.3,-1.05],null,i);
+  {const s=new THREE.Mesh(insulatorGeo(1.26,.13,.22,.19,.055,.115),M.ins);s.position.y=4.3;g.add(s);R.bc=s;
+   g.add(cylY(.21,.05,4.3,M.alu,0,0,48));g.add(cylY(.21,.05,5.51,M.alu,0,0,48));}
+  g=part('piston',P,[-.38,.18,0],null,i);
+  g.add(cylY(.078,.2,4.33,M.alu,0,0,32));g.add(cylY(.062,.025,4.53,M.aluS,0,0,32));
+  for(let k=0;k<4;k++){const a=k/4*Math.PI*2;g.add(cylY(.009,.03,4.545,M.cu,Math.cos(a)*.042,Math.sin(a)*.042,10));}
+  g=part('shield_low',P,[0,.1,0],null,i);g.add(ring(.098,.017,4.565,M.aluS));
+  g=part('puffer',P,[0,.36,0],[0,-STROKE,0],i);
+  g.add(cylY(.066,.33,4.6,M.cuSh,0,0,36,.066,true));
+  {const r=new THREE.Mesh(new THREE.RingGeometry(.026,.066,36),M.cuSh);r.rotation.x=-Math.PI/2;r.position.y=4.6;g.add(r);}
+  g.add(cylY(.07,.035,4.925,M.silver,0,0,36,.07,true));
+  g=part('heat_vol',P,[0,.36,.5],[0,-STROKE,0],i);g.add(cylY(.046,.12,4.75,M.steelSh,0,0,24));g.add(cylY(.05,.012,4.74,M.steel,0,0,24));
+  g=part('mov_arc',P,[.32,.5,0],[0,-STROKE,0],i);g.add(cylY(.022,.035,4.83,M.wcu,0,0,16));
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const b=box(.008,.085,.012,Math.cos(a)*.017,4.905,Math.sin(a)*.017,M.wcu);b.rotation.y=-a;g.add(b);}
+  g=part('nozzle',P,[0,.62,0],[0,-STROKE,0],i);
+  {const pr=[new V2(.024,0),new V2(.05,0),new V2(.05,.06),new V2(.042,.13),new V2(.032,.18),new V2(.019,.18),new V2(.017,.12),new V2(.028,.045),new V2(.024,0)];
+   const n=new THREE.Mesh(new THREE.LatheGeometry(pr,40),M.ptfe);n.position.y=4.86;g.add(n);R.nozzle=n;}
+  g=part('fix_arc',P,[0,.84,0],null,i);g.add(cylY(.013,.2,4.92,M.wcu,0,0,16));{const s=new THREE.Mesh(new THREE.SphereGeometry(.013,16,8),M.wcu);s.position.y=4.92;g.add(s);}
+  g=part('main_fingers',P,[0,1.0,0],null,i);R.fingers=[];
+  for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const b=box(.011,.14,.024,Math.cos(a)*.078,5.0,Math.sin(a)*.078,M.silver);b.rotation.y=-a;g.add(b);R.fingers.push(b);}
+  g.add(cylY(.088,.04,5.06,M.cu,0,0,36,.088,true));g.add(ring(.083,.004,4.975,M.spring));
+  g=part('shield_up',P,[0,1.12,0],null,i);g.add(ring(.102,.018,5.105,M.aluS));
+  g=part('fix_carrier',P,[0,1.28,0],null,i);g.add(cylY(.082,.44,5.1,M.alu,0,0,32));
+  g=part('filter',P,[0,1.5,.45],null,i);R.filter=cylY(.05,.12,5.36,M.zeo,0,0,24);g.add(R.filter);g.add(cylY(.054,.012,5.48,M.steel,0,0,24));
+  g=part('top_cover',P,[0,1.75,0],null,i);
+  g.add(cylY(.205,.07,5.56,M.aluS,0,0,48));g.add(cylY(.13,.045,5.63,M.aluS,0,0,40,.09));
+  {const e=new THREE.Mesh(new THREE.TorusGeometry(.03,.009,10,24),M.steel);e.position.y=5.705;g.add(e);}
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2;g.add(cylY(.01,.02,5.63,M.steel,Math.cos(a)*.18,Math.sin(a)*.18,8));}
+  g=part('up_term',P,[.55,1.7,0],null,i);
+  g.add(box(.12,.07,.1,.2,5.595,0,M.aluS));g.add(box(.022,.14,.11,.27,5.6,0,M.aluS));
+  for(const dy of[-.035,.035])for(const dz of[-.032,.032])g.add(cylX(.009,.026,.257,5.6+dy,dz,M.dark,10));
+  const arc=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,10,1,true),arcMat);arc.visible=false;arc.userData.noPick=true;P.add(arc);arcs.push(arc);
+  // conexões de linha (aparecem nos ensaios)
+  const LC=new THREE.Group();LC.visible=false;P.add(LC);
+  R.connU=box(.06,.13,.12,.31,5.6,0,M.aluS);LC.add(R.connU);
+  R.connL=box(.06,.13,.12,.31,4.14,0,M.aluS);LC.add(R.connL);
+  const tubeAlong=(pts,r)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new V3(...p))),24,r,10,false),M.cond);
+  LC.add(tubeAlong([[.34,5.6,0],[.6,5.72,0],[.95,6.05,0],[1.25,6.5,0]],.02));
+  LC.add(tubeAlong([[.34,4.14,0],[.7,4.12,0],[1.0,3.95,0],[1.1,3.5,0]],.02));
+  LC.traverse(o=>o.userData.noPick=true);R.LC=LC;
+  // aterramentos temporários
+  const gnd=(top)=>{const G=new THREE.Group();G.visible=false;P.add(G);
+    const at=top?new V3(.82,6.08,0):new V3(.92,3.96,0);
+    G.add(box(.06,.07,.06,at.x,at.y,at.z+.02,M.dark));G.add(box(.02,.12,.02,at.x,at.y+.08,at.z+.02,M.gy));
+    const pts=[at.clone().add(new V3(0,-.03,.04)),new V3(at.x+.25,at.y-.6,.25),new V3(.45,2.9,.3),new V3(.15,2.62,.18)];
+    G.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.011,8,false),M.gy));
+    G.add(box(.05,.03,.05,.15,2.615,.16,M.dark));G.traverse(o=>o.userData.noPick=true);return G;};
+  R.gU=gnd(true);R.gL=gnd(false);
+  // anel de guarda
+  R.guard=ring(.165,.008,3.3,new THREE.MeshStandardMaterial({color:0x2f6fd6,metalness:.4,roughness:.4}));R.guard.visible=false;R.guard.userData.noPick=true;P.add(R.guard);
+  // rótulo de fase
+  R.tag=label('L'+(i+1),'#2b3038','#ffffff',.34);R.tag.position.set(0,6.05,0);R.tag.visible=false;P.add(R.tag);
+  POLE.push(R);
+}
+PX.forEach(buildPole);
+const ORIG={};POLE.forEach((R,i)=>{ORIG[i]={sup:R.sup.material,rod:R.rod.material,nozzle:R.nozzle.material,filter:R.filter.material,finger:R.fingers[0].material,connU:R.connU.material,bc:R.bc.material};});
+
+let g;
+g=part('beam',scene,[0,0,0]);
+g.add(box(5.8,.22,.012,0,2.49,.115,M.galvSh));g.add(box(5.8,.22,.012,0,2.49,-.115,M.galv));
+g.add(box(5.8,.012,.06,0,2.386,.09,M.galvSh));g.add(box(5.8,.012,.06,0,2.386,-.09,M.galv));
+for(const x of PX)g.add(box(.42,.014,.25,x,2.593,0,M.galv));
+g.add(box(.012,.22,.24,2.9,2.49,0,M.galv));g.add(box(.012,.22,.24,-2.9,2.49,0,M.galv));
+g=part('legs',scene,[0,0,0]);
+for(const sx of[-2.4,2.4]){
+  g.add(box(.16,2.38,.01,sx,1.19,.075,M.galv));g.add(box(.16,2.38,.01,sx,1.19,-.075,M.galv));g.add(box(.01,2.38,.14,sx,1.19,0,M.galv));
+  g.add(box(.38,.025,.38,sx,.0125,0,M.galv));
+  for(const dx of[-.14,.14])for(const dz of[-.14,.14]){g.add(cylY(.013,.07,0,M.steel,sx+dx,dz,10));g.add(cylY(.024,.018,.025,M.steel,sx+dx,dz,6));}
+  g.add(strut(new V3(sx,1.45,0),new V3(sx*.66,2.38,0),.07,.07,M.galv));
+}
+for(const sx of[-2.4,2.4]){const f=box(.7,.3,.7,sx,-.14,0,M.concrete);f.userData.noPick=true;scene.add(f);}
+g=part('earth',scene,[.3,0,.3]);
+for(const sx of[-2.4,2.4]){g.add(box(.07,.1,.012,sx,.42,.087,M.cu));g.add(cylZ(.009,.02,sx-.018,.42,.09,M.steel,8));g.add(cylZ(.009,.02,sx+.018,.42,.09,M.steel,8));}
+const leverPivots=[];
+g=part('levers',scene,[0,-.32,.3]);
+for(const x of[...PX,2.25]){const pv=new THREE.Group();pv.position.set(x,2.47,0);pv.add(box(.17,.032,.022,.085,0,0,M.steel));pv.add(cylZ(.026,.05,0,0,-.025,M.steel,16));g.add(pv);leverPivots.push(pv);g.add(box(.02,.1,.06,x-.035,2.53,0,M.galv));}
+g=part('link_rods',scene,[0,-.55,.3],[-.06,0,0]);
+g.add(cylX(.014,4.26,-1.85,2.47,.03,M.galv,16));for(const x of[...PX,2.25])g.add(box(.05,.04,.03,x+.16,2.47,.03,M.steel));
+g=part('op_spring',scene,[0,-.8,.35]);
+g.add(cylX(.078,.56,-1.32,2.24,0,M.steelSh,32));g.add(box(.04,.13,.04,-1.25,2.32,0,M.galv));g.add(box(.04,.13,.04,-.82,2.32,0,M.galv));
+g.add(cylX(.012,.2,-.76,2.24,0,M.steel,12));g.add(strut(new V3(-.56,2.24,0),new V3(-.5,2.45,.03),.025,.025,M.steel));
+{const hx=new THREE.Group();hx.position.set(-1.29,2.24,0);hx.rotation.z=-Math.PI/2;hx.add(helix(.058,.5,9,.009,M.spring));g.add(hx);g.userData.upd=(S)=>{hx.scale.y=1-.3*S;};}
+g=part('gas_pipe',scene,[0,0,.45]);
+g.add(cylX(.009,4.0,-2,2.53,.2,M.silver,12));
+for(const x of PX){g.add(cylY(.009,.12,2.53,M.silver,x,.2,12));g.add(cylZ(.009,.06,x,2.645,.14,M.silver,12));g.add(cylY(.018,.025,2.635,M.steel,x,.2,6));}
+const dialTex=canvasTex(256,256,(x)=>{x.fillStyle='#f4f3ee';x.beginPath();x.arc(128,128,124,0,7);x.fill();
+  const band=(a0,a1,c)=>{x.strokeStyle=c;x.lineWidth=16;x.beginPath();x.arc(128,128,100,a0,a1);x.stroke();};const A=t=>Math.PI*.75+t*Math.PI*1.5;
+  band(A(0),A(.45),'#c0392b');band(A(.45),A(.6),'#e0a526');band(A(.6),A(1),'#2f5f9a');
+  x.strokeStyle='#222';x.lineWidth=3;for(let i=0;i<=10;i++){const a=A(i/10);x.beginPath();x.moveTo(128+Math.cos(a)*80,128+Math.sin(a)*80);x.lineTo(128+Math.cos(a)*92,128+Math.sin(a)*92);x.stroke();}
+  x.fillStyle='#222';x.font='600 28px sans-serif';x.textAlign='center';x.fillText('SF6',128,150);x.font='18px sans-serif';x.fillText('MPa abs',128,176);});
+g=part('density',scene,[.25,-.12,.8]);
+g.add(cylY(.008,.06,2.47,M.silver,.45,.2,8));g.add(cylZ(.056,.045,.45,2.47,.215,M.aluS,32));
+{const f=new THREE.Mesh(new THREE.CircleGeometry(.049,40),mat(0xffffff,{map:dialTex,r:.4}));f.position.set(.45,2.47,.261);g.add(f);
+ const np=new THREE.Group();np.position.set(.45,2.47,.263);np.add(box(.004,.042,.002,0,.018,0,M.dark));np.rotation.z=-.55;g.add(np);}
+g=part('fill_valve',scene,[.55,-.12,.75]);g.add(cylZ(.016,.05,.75,2.53,.2,M.silver,6));g.add(cylZ(.021,.026,.75,2.53,.25,M.dark,18));
+
+/* cabinet */
+const CX=2.4,CY0=1.0,CH=1.05,CW=.72,CZ0=.14,CD=.38,CF=CZ0+CD;
+g=part('cab_body',scene,[0,0,-.2]);
+g.add(box(CW,CH,.012,CX,CY0+CH/2,CZ0+.006,M.cabIn));
+g.add(box(.012,CH,CD,CX-CW/2+.006,CY0+CH/2,CZ0+CD/2,M.cab));g.add(box(.012,CH,CD,CX+CW/2-.006,CY0+CH/2,CZ0+CD/2,M.cab));
+g.add(box(CW,.012,CD,CX,CY0+.006,CZ0+CD/2,M.cab));
+{const r=box(CW+.06,.022,CD+.07,CX,CY0+CH+.02,CZ0+CD/2+.01,M.cab);r.rotation.x=.06;g.add(r);}
+for(const dx of[-.22,.22])g.add(box(.06,.05,.08,CX+dx,CY0+CH-.12,.1,M.galv));g.add(box(.06,.05,.08,CX,CY0+.15,.1,M.galv));
+g=part('cab_door',scene,[0,0,1.05]);
+{const w0=-.13,w1=.17,y0=.86,y1=1.0,zz=CF+.008,T=.015;
+ g.add(box(CW,y0,T,CX,CY0+y0/2,zz,M.cab));g.add(box(CW,CH-y1,T,CX,CY0+(y1+CH)/2,zz,M.cab));
+ g.add(box(w0+CW/2,y1-y0,T,CX+(-CW/2+w0)/2,CY0+(y0+y1)/2,zz,M.cab));g.add(box(CW/2-w1,y1-y0,T,CX+(w1+CW/2)/2,CY0+(y0+y1)/2,zz,M.cab));
+ g.add(box(w1-w0,y1-y0,.004,CX+(w0+w1)/2,CY0+(y0+y1)/2,zz,M.glass));
+ g.add(cylY(.012,.16,CY0+.4,M.dark,CX+.3,zz+.02,12));g.add(box(.02,.02,.02,CX+.3,CY0+.42,zz+.01,M.dark));g.add(box(.02,.02,.02,CX+.3,CY0+.54,zz+.01,M.dark));
+ for(const y of[.15,.9])g.add(box(.02,.08,.02,CX-CW/2-.008,CY0+y,zz,M.dark));
+ const npTex=canvasTex(512,300,(x,w,h)=>{x.fillStyle='#d9dcde';x.fillRect(0,0,w,h);x.strokeStyle='#555';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);
+   x.fillStyle='#1d2328';x.font='700 36px sans-serif';x.fillText('LTB 145D1/B',26,56);x.font='22px monospace';
+   ['Disjuntor SF6 · tanque vivo','Ur 145 kV   Ir 3150 A   60 Hz','Isc 40 kA  3 s   Up 650 kV','O-0,3s-CO-3min-CO','SF6 0,70 MPa abs (20 °C)','Mecanismo a molas BLK'].forEach((t,i)=>x.fillText(t,26,98+i*32));});
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(.24,.14),mat(0xffffff,{map:npTex,m:.3,r:.4}));pl.position.set(CX-.14,CY0+.7,zz+.009);g.add(pl);}
+g=part('loc_rem',scene,[.3,0,1.2]);g.add(cylZ(.028,.012,CX+.2,CY0+.7,CF+.015,M.dark,24));{const k=box(.012,.05,.02,CX+.2,CY0+.7,CF+.035,M.coil);k.rotation.z=.6;g.add(k);}
+g=part('close_spring',scene,[-.3,0,.55]);
+{const sg=new THREE.Group();sg.position.set(CX-.18,CY0+.22,CZ0+.17);sg.add(helix(.08,.46,8,.013,M.spring));g.add(sg);
+ g.add(cylY(.09,.02,CY0+.2,M.steel,CX-.18,CZ0+.17,24));g.add(cylY(.012,.6,CY0+.2,M.steel,CX-.18,CZ0+.17,10));
+ const top=cylY(.09,.02,CY0+.68,M.steel,CX-.18,CZ0+.17,24);g.add(top);
+ g.userData.upd=(S,C)=>{sg.scale.y=1.12-.22*C;top.position.y=CY0+.22+.46*sg.scale.y+.01;};}
+g=part('motor',scene,[.35,-.15,.6]);const motorFan=new THREE.Group();
+g.add(cylY(.066,.2,CY0+.1,M.motor,CX+.2,CZ0+.17,28));g.add(cylY(.07,.03,CY0+.07,M.dark,CX+.2,CZ0+.17,28));
+for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const b=box(.012,.2,.008,Math.cos(a)*.068,0,Math.sin(a)*.068,M.motor);b.rotation.y=-a;b.position.y=CY0+.2;g.add(b);}
+motorFan.position.set(CX+.2,CY0+.31,CZ0+.17);motorFan.add(box(.09,.01,.02,0,0,0,M.steel));motorFan.add(box(.02,.01,.09,0,0,0,M.steel));g.add(motorFan);
+g=part('gearbox',scene,[.4,0,.45]);g.add(box(.16,.12,.14,CX+.2,CY0+.4,CZ0+.17,M.aluS));g.add(box(.02,.36,.02,CX+.2,CY0+.64,CZ0+.25,M.dark));
+const shaftRot=new THREE.Group();shaftRot.position.set(CX,CY0+.85,CZ0+.17);
+g=part('cam_shaft',scene,[0,.15,.75]);
+shaftRot.add(cylX(.02,.62,-.31,0,0,M.steel,16));
+{const cam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.03,32),M.steel);cam.rotation.z=Math.PI/2;cam.position.set(-.18,0,0);cam.geometry.translate(0,0,.02);shaftRot.add(cam);
+ const rat=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.02,24),M.galv);rat.rotation.z=Math.PI/2;rat.position.set(.1,0,0);shaftRot.add(rat);
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;shaftRot.add(box(.022,.018,.018,.1,Math.cos(a)*.095,Math.sin(a)*.095,M.galv));}
+ shaftRot.add(box(.03,.16,.03,-.18,-.09,0,M.steel));}
+g.add(shaftRot);g.add(box(.02,.12,.12,CX-.3,CY0+.85,CZ0+.12,M.galv));g.add(box(.02,.12,.12,CX+.3,CY0+.85,CZ0+.12,M.galv));
+g=part('out_shaft',scene,[0,.2,.4],[0,-.07,0]);g.add(cylY(.016,.44,2.03,M.steel,2.25,.2,14));g.add(cylZ(.014,.2,2.25,2.46,0,M.steel,12));
+g=part('coils',scene,[.05,.1,.95]);
+[[CX-.02,0x9a2c22],[CX+.06,0x2a5a8a],[CX+.14,0x2a5a8a]].forEach(([x,c])=>{g.add(cylY(.026,.06,CY0+.69,mat(c,{r:.5}),x,CZ0+.27,20));g.add(cylY(.008,.03,CY0+.75,M.steel,x,CZ0+.27,8));g.add(box(.06,.008,.06,x,CY0+.687,CZ0+.27,M.galv));});
+g=part('damper',scene,[-.1,-.2,.8]);g.add(cylY(.03,.18,CY0+.36,M.oil,CX-.02,CZ0+.12,20));g.add(cylY(.01,.08,CY0+.54,M.silver,CX-.02,CZ0+.12,10));
+g=part('aux_sw',scene,[.45,.15,.7]);g.add(box(.1,.18,.07,CX+.25,CY0+.75,CZ0+.16,M.dark));for(let k=0;k<6;k++)g.add(box(.104,.008,.074,CX+.25,CY0+.675+k*.03,CZ0+.16,M.coil));
+const counterTex=canvasTex(256,96,()=>{});
+function drawCounter(n){const x=counterTex.userData.x;x.fillStyle='#1b1f23';x.fillRect(0,0,256,96);const s=String(n).padStart(5,'0');
+  for(let i=0;i<5;i++){x.fillStyle='#f2f2ee';x.fillRect(10+i*48,14,42,68);x.fillStyle='#111';x.font='600 52px monospace';x.textAlign='center';x.fillText(s[i],31+i*48,68);}counterTex.needsUpdate=true;}
+g=part('counter',scene,[.2,.25,1.3]);g.add(box(.09,.045,.05,CX+.1,CY0+.93,CF-.03,M.dark));
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(.08,.03),new THREE.MeshBasicMaterial({map:counterTex}));f.position.set(CX+.1,CY0+.93,CF-.004);g.add(f);}
+const posTex=canvasTex(256,256,(x)=>{x.fillStyle='#b8312a';x.beginPath();x.moveTo(128,128);x.arc(128,128,124,Math.PI,0);x.fill();
+  x.fillStyle='#2f5f9a';x.beginPath();x.moveTo(128,128);x.arc(128,128,124,0,Math.PI);x.fill();
+  x.fillStyle='#fff';x.font='700 70px sans-serif';x.textAlign='center';x.fillText('I',128,100);x.save();x.translate(128,180);x.rotate(Math.PI);x.fillText('O',0,26);x.restore();});
+g=part('pos_ind',scene,[-.2,.25,1.3]);
+const posDisc=new THREE.Mesh(new THREE.CircleGeometry(.045,40),new THREE.MeshBasicMaterial({map:posTex}));posDisc.position.set(CX-.05,CY0+.92,CF-.012);g.add(posDisc);
+g.add(box(.11,.05,.006,CX-.05,CY0+.895,CF-.008,M.dark));g.add(box(.11,.11,.03,CX-.05,CY0+.92,CF-.03,M.cabIn));
+g.userData.upd=(S)=>{posDisc.rotation.z=Math.PI*(1-S);};
+g=part('heater',scene,[0,-.3,.6]);g.add(box(.22,.04,.05,CX,CY0+.06,CZ0+.07,M.steel));for(let k=0;k<10;k++)g.add(box(.004,.07,.06,CX-.1+k*.022,CY0+.06,CZ0+.07,M.galv));
+g=part('terminals',scene,[-.1,0,.35]);g.add(box(.62,.035,.008,CX,CY0+.58,CZ0+.017,M.rail));
+for(let k=0;k<22;k++)g.add(box(.022,.06,.05,CX-.29+k*.0275,CY0+.58,CZ0+.045,k%5===4?M.termB:M.term));
+
+const groundMat=new THREE.MeshStandardMaterial({color:0xc4cbc6,roughness:1});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(11,64),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.002;ground.userData.noPick=true;scene.add(ground);
+
+/* ---------- instruments ---------- */
+const INST=new V3(.85,0,2.35),INST_ROT=-.35;
+const testRoot=new THREE.Group();scene.add(testRoot);
+const matTest=box(1.0,.012,.75,INST.x,.006,INST.z,M.rubber);matTest.userData.noPick=true;testRoot.add(matTest);
+function buildInstrument(caseColor,title,sub,jacks){
+  const G=new THREE.Group();G.position.copy(INST);G.rotation.y=INST_ROT;G.visible=false;testRoot.add(G);
+  const cm=mat(caseColor,{r:.55,m:.15});
+  G.add(box(.56,.2,.4,0,.11,0,cm));G.add(box(.58,.03,.42,0,.025,0,M.dark));
+  G.add(box(.52,.006,.36,0,.212,0,mat(0x2c3136,{r:.7})));
+  const lid=new THREE.Group();lid.position.set(0,.21,-.2);lid.rotation.x=-1.75;G.add(lid);
+  lid.add(box(.56,.03,.4,0,.015,.2,cm));
+  const tt=canvasTex(512,300,(x,w,h)=>{x.fillStyle='#e9ecee';x.fillRect(0,0,w,h);x.fillStyle='#162027';x.font='700 44px "Barlow Condensed",Arial';x.fillText(title,28,70);x.font='26px "IBM Plex Sans",Arial';x.fillStyle='#4b5860';sub.forEach((s,i)=>x.fillText(s,28,120+i*36));});
+  const tp=new THREE.Mesh(new THREE.PlaneGeometry(.46,.27),new THREE.MeshBasicMaterial({map:tt}));tp.position.set(0,-.002,.2);tp.rotation.x=Math.PI/2;tp.rotation.z=Math.PI;lid.add(tp);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.22,.12),new THREE.MeshBasicMaterial({color:0x2A1E0C}));scr.rotation.x=-Math.PI/2;scr.position.set(-.1,.216,-.04);G.add(scr);
+  G.add(cylY(.025,.02,.215,M.dark,.12,-.06,20));G.add(box(.04,.01,.03,.2,.22,-.08,mat(0xc0392b)));
+  const J={};
+  jacks.forEach(j=>{G.add(cylY(j.r||.016,.03,.21,mat(j.c,{r:.4}),j.x,.13,16));const s=label(j.n,'#11161a','#ffffff',.13);s.position.set(j.x,.29,.15);G.add(s);J[j.n]=new V3(j.x,.24,.13);});
+  G.updateMatrixWorld(true);
+  const W={};for(const k in J)W[k]=G.localToWorld(J[k].clone());
+  G.traverse(o=>o.userData.noPick=true);
+  return {G,J:W};
+}
+const INS={
+  cr:buildInstrument(0x3a4148,'Micro-ohmímetro',['Injeção até 200 A CC','Método de 4 fios (Kelvin)','Resolução 0,1 µΩ'],[
+    {n:'I+',x:-.2,c:0xc0392b,r:.022},{n:'V+',x:-.08,c:0xc0392b,r:.013},{n:'V−',x:.04,c:0x1b1f22,r:.013},{n:'I−',x:.17,c:0x1b1f22,r:.022}]),
+  ir:buildInstrument(0xb4532a,'Megôhmetro 5 kV',['Tensão 500 V a 5 kV CC','Bornes L · G · E','IP e IAD automáticos'],[
+    {n:'L',x:-.17,c:0xc0392b,r:.018},{n:'G',x:0,c:0x2f6fd6,r:.016},{n:'E',x:.17,c:0x1b1f22,r:.018}]),
+  tm:buildInstrument(0x2e4f6e,'Analisador de disjuntores',['3 canais de contato principal','Comando C/O · pinça de bobina','Transdutor de curso'],[
+    {n:'C1',x:-.23,c:0xe0a526,r:.012},{n:'C2',x:-.16,c:0xe0a526,r:.012},{n:'C3',x:-.09,c:0xe0a526,r:.012},{n:'COM',x:-.02,c:0x1b1f22,r:.013},
+    {n:'FECH',x:.06,c:0xf2f2ee,r:.012},{n:'ABRE',x:.13,c:0xf2f2ee,r:.012},{n:'CURSO',x:.2,c:0x8a96a0,r:.012}])
+};
+// transdutor de curso e pinça (ensaio de tempos)
+const tmExtras=new THREE.Group();tmExtras.visible=false;testRoot.add(tmExtras);
+tmExtras.add(box(.05,.12,.05,2.25,2.15,.26,mat(0x2e4f6e,{r:.5})));tmExtras.add(cylZ(.006,.06,2.25,2.2,.2,M.steel,8));
+tmExtras.add(new THREE.Mesh(new THREE.TorusGeometry(.022,.008,8,20),mat(0xe0a526)));tmExtras.children[2].position.set(CX+.06,CY0+.78,CZ0+.27);tmExtras.children[2].rotation.x=Math.PI/2;
+tmExtras.traverse(o=>o.userData.noPick=true);
+
+/* ---------- breaker state ---------- */
+let SP=[1,1,1],Smech=1,C=1,K=0,cut=false,spin=false,busy=false,charging=false,ops=1250;
+const poleOpening=[false,false,false];
+drawCounter(ops);
+const anims=[];function tween(dur,fn,done){anims.push({t:0,dur,fn,done});}
+const elPos=document.getElementById('pos'),elSpr=document.getElementById('spr'),btnOp=document.getElementById('btnOp');
+function setState(){const closed=Smech>.5;elPos.textContent=closed?'FECHADO':'ABERTO';elPos.className='pos '+(closed?'on':'off');
+  elSpr.textContent=charging?'motor carregando a mola…':'mola de fechamento carregada';btnOp.textContent=closed?'Abrir (O)':'Fechar (C)';btnOp.disabled=busy;}
+function setAll(v){SP=[v,v,v];Smech=v;}
+const toastEl=document.getElementById('toast');let toastT;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),2400);}
+btnOp.addEventListener('click',()=>{
+  if(busy)return;
+  if(Smech>.5){busy=true;poleOpening.fill(true);setState();tween(.3,p=>setAll(1-ease(p)),()=>{poleOpening.fill(false);busy=false;setState();});}
+  else{if(C<.999){toast('Aguarde: mola de fechamento ainda carregando');return;}
+    busy=true;setState();
+    tween(.32,p=>{setAll(ease(p));C=1-ease(p);shaftRot.rotation.x=-p*Math.PI;},()=>{ops++;drawCounter(ops);busy=false;charging=true;setState();
+      tween(2.2,p=>{C=p;shaftRot.rotation.x=-Math.PI-p*Math.PI;motorFan.rotation.y+=.6;},()=>{charging=false;setState();});});}
+});
+
+/* ---------- equipment interaction ---------- */
+const exSl=document.getElementById('explode');exSl.addEventListener('input',()=>{K=exSl.value/100;});
+const btnCut=document.getElementById('btnCut'),cCut=document.getElementById('cCut');
+function setCut(v){cut=v;btnCut.setAttribute('aria-pressed',cut);cCut.setAttribute('aria-pressed',cut);
+  shellMats.forEach(m=>{m.clippingPlanes=cut?[clipPlane]:null;m.needsUpdate=true;});applyVisibility();if(selected){const s=selected;clearHL();applyHL(s);}}
+btnCut.addEventListener('click',()=>{setCut(!cut);if(cut)toast('Corte ativo: metade frontal dos invólucros removida');});
+cCut.addEventListener('click',()=>setCut(!cut));
+const btnSpin=document.getElementById('btnSpin');
+btnSpin.addEventListener('click',()=>{spin=!spin;btnSpin.setAttribute('aria-pressed',spin);controls.autoRotate=spin;controls.autoRotateSpeed=1.2;});
+let camTween=null;
+function aspectF(){const a=stage.clientWidth/Math.max(1,stage.clientHeight);return a<1?Math.min(1.8,1/a*.95):1;}
+function flyTo(tgt,pos,d=.8){camTween={t:0,d,t0:controls.target.clone(),t1:tgt.clone(),p0:camera.position.clone(),p1:pos?pos.clone():null};}
+function camTo(c){if(!c)return;const t=new V3(...c[1]),p=new V3(...c[0]);flyTo(t,t.clone().add(p.sub(t).multiplyScalar(aspectF())));}
+function homePos(){return HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(aspectF()));}
+document.getElementById('btnReset').addEventListener('click',()=>flyTo(HOME.tgt,homePos()));
+document.getElementById('cView').addEventListener('click',()=>{const st=steps[si];camTo(st&&st.cam||[HOME.pos.toArray(),HOME.tgt.toArray()]);});
+
+/* selection */
+let selected=null,isolate=false;const orig=new Map();const HL=new THREE.Color(0x2f6fe0);
+function clearHL(){orig.forEach((m,o)=>{o.material.dispose();o.material=m;});orig.clear();}
+function applyHL(id){TYPES[id].groups.forEach(g=>g.traverse(o=>{if(o.isMesh&&!o.userData.noPick&&!o.material.isMeshBasicMaterial){orig.set(o,o.material);const h=o.material.clone();h.emissive=HL.clone();h.emissiveIntensity=.45;if(shellMats.has(o.material))h.clippingPlanes=cut?[clipPlane]:null;o.material=h;}}));}
+function applyVisibility(){
+  ORDER.forEach(id=>{const vis=!isolate||id===selected;TYPES[id].groups.forEach(g=>g.visible=vis&&!(id==='cab_door'&&(cut||mode==='tm')));});
+  document.querySelectorAll('.item').forEach(b=>b.classList.toggle('off',isolate&&b.dataset.id!==selected));
+}
+function select(id,focus){
+  clearHL();selected=id;
+  if(!id){isolate=false;applyVisibility();renderInfo();markList();return;}
+  applyHL(id);if(isolate)applyVisibility();renderInfo();markList();
+  if(focus){const gs=TYPES[id].groups;const g=gs[gs.length>1?1:0];const b=new THREE.Box3().setFromObject(g);if(!b.isEmpty()){const c=b.getCenter(new V3());const sz=b.getSize(new V3()).length();
+    const dir=camera.position.clone().sub(controls.target).normalize();flyTo(c,c.clone().addScaledVector(dir,Math.min(9,Math.max(1.1,sz*2.6))));}}
+}
+const info=document.getElementById('info');
+function renderInfo(){
+  if(mode!=='equip')return;
+  if(!selected){info.innerHTML='<div class="cat">Modelo didático · '+ORDER.length+' componentes</div><h2>Toque em uma peça</h2><p>Escolha no modelo ou na lista. Use <b>Explodir</b>, <b>Corte</b> e <b>Abrir/Fechar</b>. Nas abas do topo da cena estão os <b>ensaios elétricos</b> com legendas passo a passo.</p>';return;}
+  const t=TYPES[selected],n=t.groups.length;
+  info.innerHTML='<div class="cat">'+t.cat+'</div><h2>'+t.name+'</h2><p>'+t.desc+'</p><div class="mat">Material: '+t.matl+(n===3?' · 1 por pólo (L1, L2, L3)':'')+'</div><div class="acts"><button type="button" id="aIso" aria-pressed="'+isolate+'">Isolar peça</button><button type="button" id="aClr">Limpar seleção</button></div>';
+  document.getElementById('aIso').onclick=()=>{isolate=!isolate;applyVisibility();renderInfo();};
+  document.getElementById('aClr').onclick=()=>select(null);
+}
+const list=document.getElementById('p-list');
+(function(){let i=0;Object.values(CAT).forEach(c=>{const ids=ORDER.filter(id=>TYPES[id].cat===c);
+  const h=document.createElement('div');h.className='grp';h.innerHTML='<span>'+c+'</span><span>'+ids.length+'</span>';list.appendChild(h);
+  ids.forEach(id=>{i++;const b=document.createElement('button');b.type='button';b.className='item';b.dataset.id=id;
+    b.innerHTML='<span class="n">'+String(i).padStart(2,'0')+'</span><span>'+TYPES[id].name+'</span><span class="q">×'+TYPES[id].groups.length+'</span>';
+    b.onclick=()=>{if(selected===id){select(null);return;}select(id,true);if(window.innerWidth<=820)stage.scrollIntoView({behavior:'smooth'});};list.appendChild(b);});});})();
+function markList(){document.querySelectorAll('.item').forEach(b=>b.classList.toggle('sel',b.dataset.id===selected));}
+const tabs=[['t-list','p-list'],['t-spec','p-spec'],['t-how','p-how']];
+tabs.forEach(([t])=>document.getElementById(t).addEventListener('click',()=>tabs.forEach(([t2,p2])=>{const on=t2===t;document.getElementById(t2).setAttribute('aria-selected',on);document.getElementById(p2).hidden=!on;})));
+
+/* ================= ENSAIOS ================= */
+let mode='equip',scen='normal',steps=[],si=0,playing=false,stepT=0;
+const leadsRoot=new THREE.Group();testRoot.add(leadsRoot);
+const flowRoot=new THREE.Group();testRoot.add(flowRoot);
+let leadCurves={},flows=[];
+const LCOL={red:0xc0392b,black:0x1b1f22,blue:0x2f6fd6,yellow:0xe0a526,white:0xe9ecee,grey:0x8a96a0};
+
+// pontos de ligação
+const PAD_U=i=>new V3(PX[i]+.27,5.675,0), PAD_L=i=>new V3(PX[i]+.27,4.065,0);
+const EARTH=new V3(2.4,.42,.1);
+function point(kind,i,loc){
+  switch(loc){
+    case 'up':return PAD_U(i).add(new V3(0,0,.035));
+    case 'upV':return PAD_U(i).add(new V3(0,0,-.035));
+    case 'lo':return PAD_L(i).add(new V3(0,0,.035));
+    case 'loV':return PAD_L(i).add(new V3(0,0,-.035));
+    case 'cu':return new V3(PX[i]+.62,5.74,.03);   // no condutor, depois do conector superior
+    case 'cuV':return new V3(PX[i]+.54,5.71,-.03);
+    case 'cl':return new V3(PX[i]+.72,4.12,.03);
+    case 'clV':return new V3(PX[i]+.64,4.13,-.03);
+    case 'upOut':return PAD_U(i).add(new V3(.14,.12,.12)); // potencial errado: preso no terminal do cabo de corrente
+    case 'loOut':return PAD_L(i).add(new V3(.14,-.12,.12));
+    case 'earth':return EARTH.clone();
+    case 'ring':return new V3(PX[i]+.17,3.3,.03);
+    case 'cmdC':return new V3(CX+.1,CY0+.61,CZ0+.07);
+    case 'cmdO':return new V3(CX+.18,CY0+.61,CZ0+.07);
+    case 'trv':return new V3(2.25,2.09,.29);
+  }
+}
+function cableCurve(a,b){
+  const hi=b.y>1.2;
+  const pts=[a.clone(),a.clone().add(new V3(0,.1,.12)),new V3(a.x+(b.x-a.x)*.35,.05,a.z+(b.z-a.z)*.35+.25)];
+  if(hi)pts.push(new V3(b.x+.55,Math.max(.4,b.y-1.0),b.z+.55));
+  pts.push(new V3(b.x+.1,b.y+.04,b.z+.14),b.clone());
+  return new THREE.CatmullRomCurve3(pts);
+}
+function addLead(spec){
+  // spec: [jack, inst, color, radius, pole, loc, label]
+  const [jack,inst,col,r,pole,loc,lab]=spec;
+  const a=INS[inst].J[jack],b=point(jack,pole,loc);
+  const curve=cableCurve(a,b);const m=mat(LCOL[col],{r:.45});
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,90,r,8,false),m);leadsRoot.add(tube);
+  const cl=new THREE.Group();cl.position.copy(b);leadsRoot.add(cl);
+  cl.add(box(.05,.022,.03,0,0,0,m));cl.add(box(.04,.008,.03,-.02,.012,0,M.steel));cl.add(box(.04,.008,.03,-.02,-.012,0,M.steel));
+  if(lab){const s=label(lab,'#'+LCOL[col].toString(16).padStart(6,'0'),col==='white'||col==='yellow'?'#111':'#fff',.2);s.position.copy(b).add(new V3(.14,.09,.12));leadsRoot.add(s);}
+  leadCurves[jack]=curve;
+}
+function polePath(i,loc){
+  const x=PX[i];const a=loc==='c'?[[x+.62,5.74,0],[x+.34,5.6,0]]:[[x+.27,5.66,0]];
+  const b=loc==='c'?[[x+.34,4.14,0],[x+.72,4.12,0]]:[[x+.27,4.08,0]];
+  return new THREE.CatmullRomCurve3([...a,[x+.12,5.6,0],[x,5.48,0],[x,4.3,0],[x+.1,4.14,0],...b].map(p=>new V3(...p)));
+}
+function helixCurve(x,y0,y1,r,turns){const pts=[];const N=60;for(let k=0;k<=N;k++){const a=k/N*turns*Math.PI*2;pts.push(new V3(x+r*Math.cos(a),y0+(y1-y0)*k/N,r*Math.sin(a)+.0));}return new THREE.CatmullRomCurve3(pts);}
+function addFlow(curve,color,n,speed,size){
+  const G=new THREE.Group();flowRoot.add(G);const m=new THREE.MeshBasicMaterial({color,depthTest:false,transparent:true});
+  const items=[];for(let k=0;k<n;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(size||.022,10,8),m);s.renderOrder=15;G.add(s);items.push(s);}
+  flows.push({curve,items,speed,off:Math.random()});
+}
+function flowByName(f){
+  const [kind,a,b]=f.split(':');const i=+a;
+  if(kind==='pole')addFlow(polePath(i,b),0xffd166,16,.35);
+  else if(kind==='lead'){const c=leadCurves[a];if(c)addFlow(c,0xffd166,18,.25,.018);}
+  else if(kind==='leadRev'){const c=leadCurves[a];if(c){const pts=c.getPoints(40).reverse();addFlow(new THREE.CatmullRomCurve3(pts),0xffd166,18,.25,.018);}}
+  else if(kind==='surf')addFlow(helixCurve(PX[i],3.95,b==='ring'?3.32:2.66,.168,b==='ring'?1.5:3),0x7fd3ff,14,.12,.016);
+  else if(kind==='rod')addFlow(new THREE.CatmullRomCurve3([new V3(PX[i],4.0,0),new V3(PX[i],2.55,0),new V3(PX[i]+.05,2.6,0)]),0x7fd3ff,14,.14,.016);
+  else if(kind==='gas')addFlow(helixCurve(PX[i],5.05,4.62,.04,2),0x7fd3ff,10,.12,.014);
+  else if(kind==='ringG'){const c=leadCurves['G'];if(c){const pts=c.getPoints(40).reverse();addFlow(new THREE.CatmullRomCurve3(pts),0x7fd3ff,14,.18,.014);}}
+}
+
+/* fault fx */
+function resetFx(){POLE.forEach((R,i)=>{const o=ORIG[i];R.sup.material=o.sup;R.rod.material=o.rod;R.nozzle.material=o.nozzle;R.filter.material=o.filter;R.fingers.forEach(f=>f.material=o.finger);R.connU.material=o.connU;R.guard.visible=false;});}
+function applyFx(fx){
+  (fx.dirty||[]).forEach(i=>POLE[i].sup.material=M.dirty);
+  (fx.worn||[]).forEach(i=>POLE[i].fingers.forEach(f=>f.material=M.worn));
+  (fx.hot||[]).forEach(i=>POLE[i].connU.material=M.hot);
+  (fx.wet||[]).forEach(i=>POLE[i].rod.material=M.wet);
+  (fx.soot||[]).forEach(i=>{POLE[i].nozzle.material=M.soot;POLE[i].filter.material=M.soot;});
+  (fx.guard||[]).forEach(i=>POLE[i].guard.visible=true);
+}
+function setGrounds(g){POLE.forEach(R=>{R.gU.visible=g==='all';R.gL.visible=g==='all'||g==='lower';});}
+function clearTest(){
+  while(leadsRoot.children.length){const o=leadsRoot.children.pop();o.traverse(q=>{if(q.geometry)q.geometry.dispose();});}
+  while(flowRoot.children.length)flowRoot.children.pop();
+  leadCurves={};flows=[];tmAnim=null;poleOpening.fill(false);
+}
+
+/* ---------- visor ---------- */
+const visor=document.getElementById('visor');let VS=null;
+function setVisor(v){VS=v?Object.assign({t0:performance.now()},v):null;visor.hidden=!VS;if(!VS)return;
+  if(VS.t==='cr')visor.innerHTML='<div class="vh"><span>Micro-ohmímetro</span><span id="vTag"></span></div><div class="big" id="vBig"></div><div class="row" id="vRow"></div><div class="st" id="vSt"></div>';
+  if(VS.t==='ir')visor.innerHTML='<div class="vh"><span>Megôhmetro</span><span id="vTag"></span></div><div class="big" id="vBig"></div><div class="row" id="vRow"></div><canvas id="vCv" width="660" height="112"></canvas><div class="st" id="vSt"></div>';
+  if(VS.t==='tm'){visor.innerHTML='<div class="vh"><span>Analisador de disjuntores</span><span id="vTag"></span></div>'+chartSVG(VS)+'<div class="st" id="vSt"></div>';}
+  VS.last='';
+}
+function renderVisor(now){
+  if(!VS)return;const e=(now-VS.t0)/1000;const $=id=>document.getElementById(id);
+  if(VS.t==='cr'){
+    let tag=VS.pole!=null?'Pólo L'+(VS.pole+1):'';let big,row,st;
+    if(VS.idle){big='– – – <small>µΩ</small>';row='<span>I 0,0 A</span><span>pronto</span>';st='○ PRONTO';}
+    else{let R=VS.R*(e<1.3?ease(e/1.3):1);
+      if(VS.noise&&e>1.3){const k=Math.floor(now/260);R=VS.R+Math.sin(k*1.7)*VS.noise+Math.sin(k*3.1)*VS.noise*.5;}
+      const I=VS.I*(e<.6?ease(e/.6):1);
+      big=fmt(R,1)+' <small>µΩ</small>';row='<span>I '+fmt(I,1)+' A</span><span>V '+fmt(R*I/1000,3)+' mV</span>'+(VS.note?'<span>'+VS.note+'</span>':'');
+      st=VS.noise?'● LEITURA INSTÁVEL':'● INJETANDO · R = V / I';}
+    const s=tag+big+row+st;if(s!==VS.last){VS.last=s;$('vTag').textContent=tag;$('vBig').innerHTML=big;$('vRow').innerHTML=row;const S=$('vSt');S.textContent=st;S.className='st'+(VS.idle?'':' on');}
+  }
+  if(VS.t==='ir'){
+    const tEnd=VS.dur||600,ts=Math.min(tEnd,e*100);const k=Math.log(VS.R10/VS.R1)/Math.log(10);
+    const Rt=t=>t<=0?0:VS.R1*Math.pow(Math.max(t,3)/60,k)*(1-Math.exp(-t/4));
+    const R=Rt(ts);const kv=5*Math.min(1,e/.5);
+    const fR=v=>v>=1?fmt(v,v<10?2:1)+' <small>GΩ</small>':fmt(v*1000,0)+' <small>MΩ</small>';
+    const mm=String(Math.floor(ts/60)).padStart(2,'0')+':'+String(Math.floor(ts%60)).padStart(2,'0');
+    let row='<span>'+fmt(kv,2)+' kV</span><span>t '+mm+'</span>';
+    if(ts>=60)row+='<span>IAD '+fmt(Rt(60)/Rt(30),2)+'</span>';
+    if(tEnd>=600&&ts>=600)row+='<span>IP '+fmt(VS.R10/VS.R1,2)+'</span>';
+    const tag=VS.tag||'';const st=ts<tEnd?'● APLICANDO 5 kV · tempo acelerado 100×':'○ FIM · descarregando o objeto';
+    $('vTag').textContent=tag;$('vBig').innerHTML=fR(R);$('vRow').innerHTML=row;const S=$('vSt');S.textContent=st;S.className='st'+(ts<tEnd?' on':'');
+    const cv=$('vCv');if(cv){const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+      x.strokeStyle='rgba(242,184,102,.18)';x.lineWidth=1;for(let q=1;q<4;q++){x.beginPath();x.moveTo(0,H*q/4);x.lineTo(W,H*q/4);x.stroke();}
+      const maxR=Math.max(VS.R10,VS.R1)*1.15;x.strokeStyle='#F2B866';x.lineWidth=3;x.beginPath();
+      for(let p=0;p<=120;p++){const t=p/120*tEnd;if(t>ts)break;const y=H-6-(Rt(t)/maxR)*(H-14);const X=4+p/120*(W-8);p?x.lineTo(X,y):x.moveTo(X,y);}x.stroke();
+      x.fillStyle='rgba(242,184,102,.6)';x.font='20px monospace';x.fillText('R(t)',8,22);x.fillText(tEnd>=600?'10 min':'1 min',W-90,H-10);}
+  }
+  if(VS.t==='tm'){
+    const S=$('vSt');const tag=VS.kind==='close'?'Operação C (fechamento)':'Operação O (abertura)';$('vTag').textContent=tag;
+    const clip=document.getElementById('tmClip');const lbl=document.getElementById('tmLbl');
+    if(VS.empty){if(clip)clip.setAttribute('width',0);if(lbl)lbl.style.opacity=0;S.textContent='○ PRONTO · aguardando comando';S.className='st';}
+    else if(VS.live&&tmAnim){const T=tmAnim.T;if(clip)clip.setAttribute('width',Math.max(0,XT(Math.min(T,VS.tmax),VS.tmax)-40));if(lbl)lbl.style.opacity=0;S.textContent='● REGISTRANDO · câmera lenta 40× · t = '+fmt(Math.max(0,T),1)+' ms';S.className='st on';}
+    else{if(clip)clip.setAttribute('width',300);if(lbl)lbl.style.opacity=1;const d=Math.max(...VS.times)-Math.min(...VS.times);S.textContent='○ Discordância entre pólos Δ = '+fmt(d,1)+' ms';S.className='st';}
+  }
+}
+
+/* ---------- gráfico de tempos ---------- */
+const XT=(t,tmax)=>40+t/tmax*290;
+function coilPts(a){
+  if(a.kind==='close')return [[0,0],[4,.95],[8,.6],[14,1.25],[30,1.3],[32.5,0]];
+  if(a.slow)return [[0,0],[5,.72],[12,.9],[20,.6],[27,1.2],[31,1.25],[33,0]];
+  return [[0,0],[3,.9],[6,.55],[11,1.2],[17,1.25],[19,0]];
+}
+function chartSVG(a){
+  const tmax=a.tmax=a.kind==='close'?80:50;const X=t=>XT(t,tmax).toFixed(1);
+  let s='<svg viewBox="0 0 340 200" role="img" aria-label="Oscilograma de tempos">';
+  s+='<defs><clipPath id="tmCP"><rect id="tmClip" x="40" y="0" width="0" height="200"/></clipPath></defs>';
+  const rows=[['Bobina',12,48],['L1',60,78],['L2',88,106],['L3',116,134],['Curso',146,178]];
+  rows.forEach(r=>{s+='<text x="2" y="'+((r[1]+r[2])/2+4)+'" fill="#C9A36A" font-size="10" font-family="IBM Plex Mono,monospace">'+r[0]+'</text><line x1="40" x2="332" y1="'+r[2]+'" y2="'+r[2]+'" stroke="rgba(242,184,102,.15)"/>';});
+  for(let t=0;t<=tmax;t+=10){s+='<line x1="'+X(t)+'" x2="'+X(t)+'" y1="8" y2="182" stroke="rgba(242,184,102,.08)"/><text x="'+X(t)+'" y="194" fill="#C9A36A" font-size="9" text-anchor="middle" font-family="IBM Plex Mono,monospace">'+t+'</text>';}
+  s+='<text x="332" y="194" fill="#C9A36A" font-size="9" text-anchor="end" font-family="IBM Plex Mono,monospace"> ms</text>';
+  s+='<g clip-path="url(#tmCP)">';
+  // bobina
+  let d='';coilPts(a).forEach((p,k)=>{d+=(k?'L':'M')+X(p[0])+' '+(48-p[1]*26).toFixed(1);});d+='L'+X(tmax)+' 48';
+  s+='<path d="'+d+'" fill="none" stroke="#ffd166" stroke-width="1.6"/>';
+  // contatos
+  const cols=['#ff8a7a','#8fd3ff','#c7a6ff'];
+  a.times.forEach((ti,p)=>{const r=rows[p+1];const hi=r[1]+2,lo=r[2];let pts=[];
+    const closedAt=t=>{if(a.kind==='close'){if(t<ti)return false;if(a.bounce&&a.bounce.includes(p)&&((t>ti+.7&&t<ti+1.5)||(t>ti+2.4&&t<ti+2.9)))return false;return true;}return t<ti;};
+    let prev=null;for(let t=0;t<=tmax;t+=.1){const c=closedAt(t);const y=c?hi:lo;if(prev===null){pts.push([t,y]);}else if(c!==prev){pts.push([t,prev?hi:lo]);pts.push([t,y]);}prev=c;}pts.push([tmax,prev?hi:lo]);
+    s+='<path d="'+pts.map((q,k)=>(k?'L':'M')+X(q[0])+' '+q[1]).join('')+'" fill="none" stroke="'+cols[p]+'" stroke-width="2"/>';});
+  // curso
+  const t0=a.kind==='close'?Math.min(...a.times)-18:Math.min(...a.times)-3.5,t1=a.kind==='close'?Math.max(...a.times)+5:Math.max(...a.times)+15;
+  let dc='';for(let t=0;t<=tmax;t+=.5){let p=clamp((t-t0)/(t1-t0),0,1);p=p*p*(3-2*p);if(a.kind==='close'&&a.bounce&&t>t1)p=1-.06*Math.exp(-(t-t1)/2)*Math.abs(Math.sin((t-t1)*1.4));const v=a.kind==='close'?p:1-p;dc+=(dc?'L':'M')+X(t)+' '+(178-v*30).toFixed(1);}
+  s+='<path d="'+dc+'" fill="none" stroke="#F2B866" stroke-width="1.6"/></g>';
+  // rótulos
+  s+='<g id="tmLbl" style="opacity:0;transition:opacity .4s">';
+  a.times.forEach((ti,p)=>{const r=rows[p+1];s+='<line x1="'+X(ti)+'" x2="'+X(ti)+'" y1="'+(r[1]-2)+'" y2="'+(r[2]+2)+'" stroke="#fff" stroke-dasharray="2 2"/><text x="'+(+X(ti)+4)+'" y="'+(r[1]+10)+'" fill="#fff" font-size="10" font-family="IBM Plex Mono,monospace">'+fmt(ti,1)+' ms</text>';});
+  const dlt=Math.max(...a.times)-Math.min(...a.times);const lim=a.kind==='close'?4.2:2.8;
+  s+='<text x="332" y="20" text-anchor="end" font-size="11" font-family="IBM Plex Mono,monospace" fill="'+(dlt<=lim?'#F2B866':'#ff8a7a')+'">Δ '+fmt(dlt,1)+' ms '+(dlt<=lim?'≤':'>')+' '+fmt(lim,1)+'</text></g>';
+  return s+'</svg>';
+}
+let tmAnim=null;
+function startTm(a){
+  tmAnim={kind:a.kind,times:a.times,T:-2,slow:40,tmax:a.kind==='close'?80:50};
+  setAll(a.kind==='close'?0:1);if(a.kind==='open')poleOpening.fill(true);
+}
+function tickTm(dt){
+  if(!tmAnim)return;const A=tmAnim;A.T+=dt*1000/A.slow;
+  A.times.forEach((ti,p)=>{SP[p]=A.kind==='close'?clamp((A.T-ti)/22+.81,0,1):1-clamp((A.T-(ti-3.5))/18,0,1);});
+  Smech=(SP[0]+SP[1]+SP[2])/3;
+  if(A.T>A.tmax){poleOpening.fill(false);if(A.kind==='close'){ops++;drawCounter(ops);}tmAnim=null;setState();}
+}
+
+/* ---------- conteúdo dos ensaios ---------- */
+const CAM={
+  over:[[6.2,4.4,7.6],[0,2.9,0]],
+  inst:[[2.3,1.3,4.0],[.85,.3,2.35]],
+  cab:[[3.5,2.2,2.4],[2.4,1.75,.4]],
+  pole:i=>[[PX[i]+2.0,5.5,2.5],[PX[i]+.2,4.9,0]],
+  poleC:i=>[[PX[i]+1.3,5.2,2.2],[PX[i],4.9,0]],
+  sup:i=>[[PX[i]+1.9,3.8,2.6],[PX[i]+.1,3.4,0]],
+  wide:[[2.6,4.2,6.6],[.4,3.6,.6]],
+  all3:[[1.0,5.6,5.6],[0,4.9,0]],
+  levers:[[1.4,3.3,2.2],[1.4,2.45,0]],
+  earth:[[3.6,1.2,2.6],[2.2,.6,1.2]],
+  gnd:[[2.8,4.6,6.0],[.4,4.4,0]]
+};
+const SAFE='<b>Segurança (NR-10):</b> disjuntor desligado, seccionadoras abertas, bloqueadas e etiquetadas, ausência de tensão testada e <b>aterramento temporário</b> nos dois lados. Cuidado com tensão induzida de linhas vizinhas.';
+const r1=v=>fmt(v,1);
+function rowCR(id,label,v,ref){const st=v>ref*1.2?'bad':v>ref*1.1?'warn':'ok';return {id,label,val:r1(v)+' µΩ',st};}
+
+const TESTS={
+cr:{cat:'Ensaio 1',title:'Resistência de contato',
+  obj:'Mede a resistência do caminho principal de corrente de cada pólo (terminal superior, contatos principais, contato de transferência e terminal inferior). Com o disjuntor fechado, o micro-ohmímetro injeta corrente contínua alta e mede a queda de tensão: R = V / I.',
+  legend:'<span><i style="background:#c0392b"></i>I+ / V+</span><span><i style="background:#1b1f22"></i>I− / V−</span><span>cabo grosso = corrente · fino = potencial</span><span><i class="dot" style="background:#ffd166"></i>corrente de ensaio</span>',
+  crit:'<p>Compare com o <b>valor máximo do fabricante</b> e com o histórico do próprio disjuntor. Referência usual: até <b>1,2 × o valor de referência</b> (base IEC 62271-1) e pólos parecidos entre si; um pólo destacado dos outros merece investigação mesmo abaixo do limite.</p><p>Corrente de ensaio: CC entre 50 A e a corrente nominal (IEC 62271-1). Na prática use <b>100 a 200 A</b> para romper películas de óxido.</p><p>Neste modelo a referência é 40 µΩ por pólo, placa a placa (valor ilustrativo).</p>',
+  prob:[['Conector ou terminal oxidado / mal apertado','pólo alto medindo por fora do conector, normal medindo na placa. Na termografia aparece ponto quente.'],['Contatos principais gastos ou com pouca pressão de mola','pólo alto mesmo placa a placa e depois de manobrar várias vezes.'],['Película de óxido / contatos parados há muito tempo','valor cai depois de algumas manobras.'],['Erro de ligação (potencial por fora)','todos os pólos muito altos e iguais: soma a resistência das garras.'],['Corrente baixa','leitura oscilando e mais alta.']],
+  scen:[
+    {id:'normal',name:'Disjuntor em bom estado',short:'Procedimento completo com resultado aprovado',diag:null},
+    {id:'conn',name:'Conector oxidado no L2',short:'Pólo alto que não é do disjuntor',diag:{s:'L2 com 96,3 µΩ medindo pelos condutores, o dobro de L1 e L3.',i:'Medindo direto nas placas, L2 cai para 39,4 µΩ. A diferença está no conector superior do L2, e não dentro do disjuntor.',c:'Interface conector/placa oxidada ou parafusos sem torque.',a:'Desmontar, limpar com escova de aço inox, aplicar composto antióxido, reapertar com o torque do fabricante e medir de novo. Programar termografia em carga.'}},
+    {id:'wear',name:'Contatos gastos no L3',short:'Defeito interno na câmara',diag:{s:'L3 com 82,5 µΩ placa a placa (106% acima da referência).',i:'O valor continua alto depois de limpar as placas e de 3 manobras CO. Por eliminação, o problema está no caminho interno: dedos de contato, cilindro móvel ou contato de transferência.',c:'Erosão dos contatos principais (muitas operações ou interrupções de curto) ou perda de pressão da mola dos dedos.',a:'Cruzar com o contador e o histórico de curtos, verificar o curso no ensaio de tempos e programar revisão do pólo com o fabricante. Não energizar com carga alta antes de decidir.'}},
+    {id:'wiring',name:'Erro de ligação dos cabos',short:'Potencial ligado por fora',diag:{s:'L1 com 214,6 µΩ, cinco vezes acima do esperado.',i:'As garras de potencial estavam presas nos terminais dos cabos de corrente. A medição somou a resistência de contato das garras de corrente.',c:'Erro de montagem, não defeito do disjuntor.',a:'Ligar sempre o potencial entre as garras de corrente e o disjuntor, direto na placa. Desconfie de valores altos e iguais nos três pólos.'}},
+    {id:'lowI',name:'Corrente de ensaio baixa',short:'10 A em vez de 200 A',diag:{s:'L1 oscila entre 46 e 72 µΩ com 10 A.',i:'Com 200 A a leitura fica estável em 38,5 µΩ.',c:'Com pouca corrente a película de óxido e as termotensões pesam na medição.',a:'Usar no mínimo 100 A CC e esperar a leitura estabilizar.'}}
+  ],
+  build(sc){
+    const S=[];const leads=(i,loc)=>{const u=loc==='c'?'cu':loc==='out'?'up':'up',l=loc==='c'?'cl':'lo';
+      const vu=loc==='c'?'cuV':loc==='out'?'upOut':'upV',vl=loc==='c'?'clV':loc==='out'?'loOut':'loV';
+      return [['I+','cr','red',.016,i,u,'I+'],['I−','cr','black',.016,i,l,'I−'],['V+','cr','red',.007,i,vu,'V+'],['V−','cr','black',.007,i,vl,'V−']];};
+    const meas=(i,R,cap,o={})=>({cap,cam:CAM.pole(i),br:'closed',gnd:'lower',leads:leads(i,o.loc),flows:['lead:I+','pole:'+i+':'+(o.loc==='c'?'c':'p'),'leadRev:I−'],vis:{t:'cr',R,I:o.I||200,pole:i,noise:o.noise,note:o.note},res:o.res,fx:o.fx,dur:7.5});
+    S.push({cap:'<b>Objetivo:</b> medir a resistência do caminho de corrente de cada pólo, do terminal superior ao inferior, passando pelos contatos principais. Resistência alta vira calor em serviço: P = R · I².',cam:CAM.over,br:'closed',gnd:'all'});
+    S.push({cap:SAFE,cam:CAM.gnd,br:'closed',gnd:'all'});
+    S.push({cap:'Deixe aterrado <b>apenas o lado inferior</b> durante a medição. Com os dois lados aterrados, a malha de terra cria um caminho em paralelo e a leitura sai menor que a real.',cam:CAM.gnd,br:'closed',gnd:'lower'});
+    S.push({cap:'<b>Instrumento:</b> micro-ohmímetro de 4 fios (método Kelvin). Pelos cabos grossos <b>I+ e I−</b> ele injeta até 200 A CC. Pelos cabos finos <b>V+ e V−</b> mede só a queda de tensão no trecho entre as garras.',cam:CAM.inst,gnd:'lower',vis:{t:'cr',idle:true}});
+    S.push({cap:'Feche o disjuntor e confira o indicador de posição: <b>“I” vermelho = fechado</b>. A resistência de contato só faz sentido com os contatos principais encostados.',cam:CAM.cab,br:'closed',gnd:'lower',hl:'pos_ind',vis:{t:'cr',idle:true}});
+    if(sc==='conn'){
+      S.push({cap:'Neste disjuntor os condutores da linha cobrem as placas, e a equipe decide medir <b>pelos condutores</b>. Atenção: assim o valor inclui os dois conectores de linha.',cam:CAM.pole(1),br:'closed',gnd:'lower',leads:leads(0,'c'),vis:{t:'cr',idle:true,pole:0}});
+      S.push(meas(0,47.9,'L1 pelos condutores: <b>47,9 µΩ</b>. Os ~8 µΩ acima da referência são dos dois conectores, o que é normal.',{loc:'c',res:[{id:'L1c',label:'L1 · condutor a condutor',val:'47,9 µΩ',st:'ok'}]}));
+      S.push(meas(1,96.3,'L2 pelos condutores: <b>96,3 µΩ</b>, o dobro de L1. Algo está errado no caminho do L2. <b>Ainda não sabemos se é o disjuntor ou o conector.</b>',{loc:'c',res:[{id:'L2c',label:'L2 · condutor a condutor',val:'96,3 µΩ',st:'bad'}],fx:{hot:[1]}}));
+      S.push(meas(1,39.4,'<b>Isole a causa:</b> mova as garras para as placas do L2. Placa a placa: <b>39,4 µΩ</b>, normal. Então o disjuntor está bom e o excesso de ~57 µΩ está no <b>conector superior</b>.',{res:[{id:'L2p',label:'L2 · placa a placa',val:'39,4 µΩ',st:'ok'}],fx:{hot:[1]}}));
+      S.push({cap:'Correção: desmontar o conector, limpar as superfícies com escova de aço inox, aplicar composto antióxido e reapertar com o <b>torque do fabricante</b>. Em serviço esse conector apareceria quente na termografia.',cam:CAM.poleC(1),br:'closed',gnd:'lower',fx:{hot:[1]},vis:{t:'cr',idle:true,pole:1}});
+      S.push(meas(1,48.8,'Medição de confirmação pelos condutores: <b>48,8 µΩ</b>, igual aos outros pólos. Defeito resolvido.',{loc:'c',res:[{id:'L2f',label:'L2 · após reaperto',val:'48,8 µΩ',st:'ok'}]}));
+      S.push(meas(2,48.6,'L3 pelos condutores: <b>48,6 µΩ</b>. Os três pólos agora estão equilibrados.',{loc:'c',res:[{id:'L3c',label:'L3 · condutor a condutor',val:'48,6 µΩ',st:'ok'}]}));
+    } else {
+      if(sc==='wiring'){
+        S.push({cap:'Erro comum: as garras de potencial foram presas <b>nos terminais dos cabos de corrente</b>, por fora das garras de corrente. Veja onde estão V+ e V−.',cam:CAM.pole(0),br:'closed',gnd:'lower',leads:leads(0,'out'),vis:{t:'cr',idle:true,pole:0}});
+        S.push(meas(0,214.6,'Resultado: <b>214,6 µΩ</b>. A medição somou a resistência de contato das garras de corrente na placa. Valores altos e parecidos nos três pólos costumam indicar <b>erro de ligação</b>.',{loc:'out',res:[{id:'L1x',label:'L1 · potencial por fora',val:'214,6 µΩ',st:'bad'}]}));
+        S.push({cap:'Correção: o potencial deve ficar <b>entre as garras de corrente e o disjuntor</b>, direto na placa. Assim a corrente passa pelas garras de corrente, mas a tensão é lida só no trecho que interessa.',cam:CAM.pole(0),br:'closed',gnd:'lower',leads:leads(0),vis:{t:'cr',idle:true,pole:0}});
+      }
+      if(sc==='lowI'){
+        S.push({cap:'Ligue os cabos de corrente nas placas do L1: <b>I+ no terminal superior, I− no inferior</b>. Depois os cabos de potencial, por dentro das garras de corrente.',cam:CAM.pole(0),br:'closed',gnd:'lower',leads:leads(0),vis:{t:'cr',idle:true,pole:0}});
+        S.push(meas(0,59,'O técnico injetou só <b>10 A</b>. A leitura oscila entre 46 e 72 µΩ e não estabiliza: a película de óxido não rompe e as termotensões pesam muito com pouca corrente.',{I:10,noise:12,note:'instável',res:[{id:'L1i',label:'L1 · com 10 A',val:'46 a 72 µΩ',st:'warn'}]}));
+        S.push(meas(0,38.5,'Mesma ligação com <b>200 A</b>: <b>38,5 µΩ</b>, estável. A norma pede no mínimo 50 A; na prática use 100 a 200 A.',{res:[{id:'L1',label:'L1 · placa a placa',val:'38,5 µΩ',st:'ok'}]}));
+      } else {
+        if(sc!=='wiring'){
+          S.push({cap:'Ligue os <b>cabos de corrente</b> nas placas do pólo L1: I+ no terminal superior e I− no inferior. A garra precisa morder metal limpo, sem tinta nem óxido.',cam:CAM.pole(0),br:'closed',gnd:'lower',leads:leads(0).slice(0,2),vis:{t:'cr',idle:true,pole:0}});
+          S.push({cap:'Ligue os <b>cabos de potencial</b> V+ e V− <b>entre as garras de corrente e o disjuntor</b>. Assim a resistência dos cabos e das garras de corrente fica fora da medição.',cam:CAM.pole(0),br:'closed',gnd:'lower',leads:leads(0),vis:{t:'cr',idle:true,pole:0}});
+        }
+        S.push(meas(0,38.2,'Injete <b>200 A CC</b>. A corrente (pontos amarelos) atravessa o pólo; o instrumento lê 7,64 mV e calcula <b>R = 7,64 mV / 200 A = 38,2 µΩ</b>.',{res:[rowCR('L1','L1 · placa a placa',38.2,40)]}));
+      }
+      S.push(meas(1,39.0,'Repita no L2 com a <b>mesma corrente e a mesma posição das garras</b>: <b>39,0 µΩ</b>.',{res:[rowCR('L2','L2 · placa a placa',39.0,40)]}));
+      if(sc==='wear'){
+        S.push(meas(2,82.5,'L3: <b>82,5 µΩ</b>, mais que o dobro dos outros pólos e acima de 1,2 × a referência (48 µΩ). <b>Pólo reprovado.</b> Agora é preciso descobrir onde está a resistência.',{res:[rowCR('L3','L3 · placa a placa',82.5,40)]}));
+        S.push({cap:'Primeiro, descarte o externo: limpe as placas do L3 e confira as garras. Depois faça <b>3 manobras CO</b> para “exercitar” os contatos e quebrar películas de óxido.',cam:CAM.cab,br:'closed',gnd:'lower',hl:'counter',vis:{t:'cr',idle:true,pole:2}});
+        S.push(meas(2,80.9,'Nova medição no L3: <b>80,9 µΩ</b>. Quase não mudou. Se fosse óxido, teria caído. O problema está <b>dentro da câmara</b>.',{res:[{id:'L3b',label:'L3 · após limpeza e 3 CO',val:'80,9 µΩ',st:'bad'}]}));
+        S.push({cap:'Vista em corte do L3: os <b>dedos de contato principais</b> (em vermelho) estão com erosão e perderam pressão. Cruze com o contador de operações e o histórico de curtos e programe revisão do pólo.',cam:CAM.poleC(2),br:'closed',gnd:'lower',cut:true,fx:{worn:[2]},hl:'main_fingers'});
+      } else {
+        S.push(meas(2,37.6,'L3: <b>37,6 µΩ</b>. Os três pólos estão próximos entre si.',{res:[rowCR('L3','L3 · placa a placa',37.6,40)]}));
+      }
+    }
+    S.push({cap:sc==='wear'?'<b>Avaliação:</b> L1 e L2 aprovados; <b>L3 reprovado</b> por resistência alta de origem interna. Registre corrente usada, temperatura ambiente e posição das garras.':sc==='conn'?'<b>Avaliação:</b> disjuntor aprovado; o defeito era externo, no conector de linha do L2, e foi corrigido. Registre os valores antes e depois.':'<b>Avaliação:</b> valores abaixo de 1,2 × a referência e pólos equilibrados. <b>Aprovado.</b> Registre corrente usada, temperatura ambiente e posição das garras.',cam:CAM.all3,br:'closed',gnd:'lower'});
+    S.push({cap:'<b>Finalização:</b> desligue a injeção, retire primeiro os cabos de potencial e depois os de corrente, e reaplique o aterramento nos dois lados antes de liberar a área.',cam:CAM.over,br:'closed',gnd:'all'});
+    return S;
+  }
+},
+ir:{cat:'Ensaio 2',title:'Resistência de isolamento',
+  obj:'Verifica a isolação para a terra (isolador-suporte e haste isolante) e entre os contatos abertos (câmara, bocal e gás). O megôhmetro aplica 5 kV CC, mede a corrente de fuga em nanoampères e mostra a resistência em GΩ ao longo do tempo.',
+  legend:'<span><i style="background:#c0392b"></i>L · alta tensão</span><span><i style="background:#1b1f22"></i>E · terra</span><span><i style="background:#2f6fd6"></i>G · guarda</span><span><i class="dot" style="background:#7fd3ff"></i>corrente de fuga</span>',
+  crit:'<p>Não há um valor único em norma para disjuntores: compare com o <b>fabricante</b>, com o <b>histórico</b> e entre pólos. Referência prática a 5 kV: dezenas a centenas de GΩ; <b>abaixo de ~1 GΩ, investigar</b>.</p><p><b>IP</b> (índice de polarização = R10min / R1min): ≥ 2 boa; 1 a 2 duvidosa; &lt; 1 ruim. <b>IAD</b> = R60s / R30s.</p><p>Corrija para 20 °C (a resistência cai bastante com a temperatura) e registre a umidade relativa. Evite ensaiar com isolador molhado ou orvalho.</p>',
+  prob:[['Isolador sujo ou úmido (superfície)','valor baixo, IP perto de 1; sobe muito ao usar o anel de guarda.'],['Umidade na haste isolante (interna)','pólo-terra baixo, guarda não ajuda; entre contatos abertos normal.'],['Gás com umidade ou pó de decomposição','entre contatos abertos baixo; pólo-terra normal.'],['Trinca no isolador','valor baixo e instável, às vezes com estalos; confirmar por inspeção.']],
+  scen:[
+    {id:'normal',name:'Disjuntor em bom estado',short:'Pólo-terra e entre contatos aprovados',diag:null},
+    {id:'surf',name:'Isolador sujo e úmido no L1',short:'Fuga pela superfície',diag:{s:'L1 pólo-terra com 2,1 GΩ e IP 1,1, contra ~90 GΩ nos outros pólos.',i:'Com um anel de guarda no meio do isolador ligado ao borne G, a leitura sobe para 81 GΩ. A corrente de fuga corria pela superfície e foi desviada pelo guarda.',c:'Poluição e umidade na superfície do isolador-suporte.',a:'Limpar o isolador, repetir em tempo seco. Em área poluída, avaliar lavagem periódica ou revestimento. O isolamento interno está bom.'}},
+    {id:'rod',name:'Umidade na haste isolante do L2',short:'Fuga interna',diag:{s:'L2 pólo-terra com 0,82 GΩ e IP 1,0.',i:'O anel de guarda não muda a leitura (0,84 GΩ): a fuga não é superficial. Entre contatos abertos o L2 está normal, então a câmara está boa e o caminho ruim é pela haste/isolador-suporte.',c:'Umidade absorvida pela haste de fibra de vidro, em geral depois de entrada de umidade no gás (vazamento, enchimento mal feito).',a:'Medir o ponto de orvalho do SF6 e a pureza. Acionar o fabricante para secagem ou troca da haste. Não energizar.'}},
+    {id:'gas',name:'Gás contaminado na câmara do L3',short:'Entre contatos abertos baixo',diag:{s:'L3 entre contatos abertos com 4,6 GΩ e IP 1,2, contra ~150 GΩ nos outros.',i:'Pólo-terra do L3 normal. A fuga está dentro da câmara, entre os contatos abertos.',c:'Umidade no SF6 e pó de fluoretos metálicos depositado no bocal e no filtro após muitas interrupções.',a:'Analisar o gás (ponto de orvalho, SO2/produtos de decomposição, pureza), trocar o filtro e inspecionar o bocal com o fabricante.'}}
+  ],
+  build(sc){
+    const S=[];const R=(a,b)=>({R1:a,R10:b});
+    const pg={0:sc==='surf'?R(2.1,2.3):R(86,210),1:sc==='rod'?R(.82,.85):R(92,228),2:R(88,215)};
+    const oc={0:R(148,330),1:R(155,350),2:sc==='gas'?R(4.6,5.5):R(151,340)};
+    const st=(v,ip)=>v<1?'bad':ip<1.5||v<10?'warn':'ok';
+    const leadsPG=i=>[['L','ir','red',.008,i,'up','L'],['E','ir','black',.008,i,'earth','E']];
+    const leadsOC=i=>[['L','ir','red',.008,i,'up','L'],['E','ir','black',.008,i,'lo','E'],['G','ir','blue',.007,i,'earth','G']];
+    const leadsGR=i=>[['L','ir','red',.008,i,'up','L'],['E','ir','black',.008,i,'earth','E'],['G','ir','blue',.007,i,'ring','G']];
+    const mPG=(i,cap,o={})=>{const v=pg[i];const ip=v.R10/v.R1;return {cap,cam:CAM.sup(i),br:'closed',gnd:'none',leads:leadsPG(i),flows:o.flows||[],fx:o.fx,vis:Object.assign({t:'ir',tag:'L'+(i+1)+' · pólo-terra'},v),res:[{id:'pg'+i,label:'L'+(i+1)+' · pólo-terra (1 min / IP)',val:(v.R1<1?fmt(v.R1*1000,0)+' MΩ':fmt(v.R1,1)+' GΩ')+' / '+fmt(ip,1),st:st(v.R1,ip)}],dur:9};};
+    const mOC=(i,cap,o={})=>{const v=oc[i];const ip=v.R10/v.R1;return {cap,cam:CAM.pole(i),br:'open',gnd:'none',leads:leadsOC(i),flows:o.flows||[],fx:o.fx,cut:o.cut,vis:Object.assign({t:'ir',tag:'L'+(i+1)+' · contatos abertos'},v),res:[{id:'oc'+i,label:'L'+(i+1)+' · entre contatos (1 min / IP)',val:fmt(v.R1,1)+' GΩ / '+fmt(ip,1),st:st(v.R1,ip)}],dur:9};};
+    S.push({cap:'<b>Objetivo:</b> verificar a isolação do pólo para a terra e entre os contatos abertos. Isolação fraca leva a descarga para a terra ou a reacendimento do arco ao abrir.',cam:CAM.over,br:'closed',gnd:'all'});
+    S.push({cap:SAFE,cam:CAM.gnd,br:'closed',gnd:'all'});
+    S.push({cap:'Para aplicar a tensão, os aterramentos temporários do pólo ensaiado são retirados <b>só durante a medição</b>, com a área isolada e ninguém encostando no equipamento. Os pólos não ensaiados ficam aterrados.',cam:CAM.gnd,br:'closed',gnd:'none'});
+    S.push({cap:'<b>Instrumento:</b> megôhmetro de 5 kV. <b>L</b> leva a alta tensão, <b>E</b> é o retorno pela terra e <b>G (guarda)</b> desvia correntes que não queremos medir, por exemplo a fuga pela superfície do isolador.',cam:CAM.inst,gnd:'none'});
+    S.push({cap:'<b>Ensaio 1, pólo-terra, disjuntor fechado:</b> L no terminal do pólo L1 e E no terminal de aterramento da estrutura. Isso avalia o isolador-suporte e a haste isolante.',cam:CAM.wide,br:'closed',gnd:'none',leads:leadsPG(0)});
+    if(sc==='surf'){
+      S.push(mPG(0,'Aplicando 5 kV por 10 min (tempo acelerado): <b>2,1 GΩ</b> e IP 1,1. Muito abaixo do esperado, e a curva quase não sobe: sinal de corrente de fuga alta. Veja a fuga correndo pela superfície.',{flows:['surf:0'],fx:{dirty:[0]}}));
+      S.push({cap:'<b>Diagnóstico com o guarda:</b> enrole um fio nu no meio do isolador e ligue ao borne <b>G</b>. A corrente que corre pela superfície vai para o guarda e não passa pelo medidor.',cam:CAM.sup(0),br:'closed',gnd:'none',leads:leadsGR(0),fx:{dirty:[0],guard:[0]}});
+      S.push({cap:'Com o guarda: <b>81 GΩ</b> em 1 min. A isolação interna está boa; o problema era <b>sujeira e umidade na superfície</b>. Ação: limpar o isolador e repetir em tempo seco.',cam:CAM.sup(0),br:'closed',gnd:'none',leads:leadsGR(0),flows:['surf:0:ring','ringG'],fx:{dirty:[0],guard:[0]},vis:{t:'ir',tag:'L1 · pólo-terra com guarda',R1:81,R10:190,dur:60},res:[{id:'pg0g',label:'L1 · pólo-terra com guarda',val:'81,0 GΩ',st:'ok'}],dur:8});
+    } else S.push(mPG(0,'Aplicando 5 kV por 10 min (tempo acelerado 100×). A resistência sobe com o tempo porque a corrente de absorção cai. L1: <b>86 GΩ em 1 min</b> e IP 2,4: isolação seca e limpa.'));
+    if(sc==='rod'){
+      S.push(mPG(1,'L2: <b>0,82 GΩ</b> e IP 1,0. Muito baixo. A curva fica plana: corrente de fuga dominante. Precisamos saber se é superfície ou interno.',{flows:['rod:1'],fx:{wet:[1]}}));
+      S.push({cap:'Com o <b>anel de guarda</b> no isolador do L2 a leitura fica em <b>0,84 GΩ</b>. O guarda não ajudou: a fuga <b>não é pela superfície</b>, é por dentro, pela haste isolante.',cam:CAM.sup(1),br:'closed',gnd:'none',leads:leadsGR(1),flows:['rod:1'],fx:{wet:[1],guard:[1]},vis:{t:'ir',tag:'L2 · pólo-terra com guarda',R1:.84,R10:.86,dur:60},res:[{id:'pg1g',label:'L2 · pólo-terra com guarda',val:'840 MΩ',st:'bad'}],dur:8});
+    } else S.push(mPG(1,'L2: <b>92 GΩ</b> e IP 2,5. Pólos não ensaiados ficam aterrados para não acumular carga.'));
+    S.push(mPG(2,'L3: <b>88 GΩ</b> e IP 2,4.'));
+    S.push({cap:'<b>Ensaio 2, entre contatos, disjuntor aberto:</b> L no terminal superior, E no inferior e <b>G na terra</b>. O guarda tira da medição a fuga para a terra pelos isoladores; fica só o caminho entre os contatos abertos.',cam:CAM.pole(0),br:'open',gnd:'none',leads:leadsOC(0),hl:'pos_ind'});
+    S.push(mOC(0,'L1 entre contatos: <b>148 GΩ</b>. Isso avalia o isolador da câmara, o bocal e o próprio SF6.'));
+    S.push(mOC(1,'L2 entre contatos: <b>155 GΩ</b>.'+(sc==='rod'?' Normal: a câmara do L2 está boa, o que confirma que o defeito está na haste/isolador-suporte.':'')));
+    if(sc==='gas'){
+      S.push(mOC(2,'L3 entre contatos: <b>4,6 GΩ</b> e IP 1,2, enquanto o pólo-terra do L3 deu 88 GΩ. A fuga está <b>dentro da câmara</b>.',{flows:['gas:2'],fx:{soot:[2]},cut:true}));
+      S.push({cap:'Em corte: <b>bocal e filtro escurecidos</b> por pó de fluoretos e umidade no gás. Ação: análise do SF6 (ponto de orvalho, produtos de decomposição, pureza), troca do filtro e inspeção da câmara com o fabricante.',cam:CAM.poleC(2),br:'open',gnd:'none',cut:true,fx:{soot:[2]},hl:'filter'});
+    } else S.push(mOC(2,'L3 entre contatos: <b>151 GΩ</b>.'));
+    S.push({cap:sc==='normal'?'<b>Avaliação:</b> todos os valores na casa de centenas de GΩ, IP ≥ 2 e pólos equilibrados. <b>Aprovado.</b> Registre temperatura e umidade e corrija para 20 °C.':'<b>Avaliação:</b> veja no painel o pólo reprovado e a ação recomendada. Compare sempre pólo com pólo e com o histórico: a diferença entre fases é o que denuncia o defeito.',cam:CAM.all3,br:'open',gnd:'none'});
+    S.push({cap:'<b>Descarga:</b> ao terminar, o instrumento descarrega o objeto, mas a isolação guarda carga. Espere pelo menos o mesmo tempo de aplicação e <b>reaplique o aterramento</b> antes de tocar nos cabos.',cam:CAM.gnd,br:'open',gnd:'all'});
+    return S;
+  }
+},
+tm:{cat:'Ensaio 3',title:'Tempos e simultaneidade dos pólos',
+  obj:'Mede quanto tempo cada pólo leva para fechar e para abrir depois do comando e a diferença entre os pólos (discordância). Pólos fora de sincronia causam sobretensões e esforços; tempos longos comprometem a seletividade da proteção.',
+  legend:'<span><i style="background:#e0a526"></i>canais de contato</span><span><i style="background:#e9ecee;outline:1px solid #888"></i>comando</span><span><i style="background:#8a96a0"></i>curso</span><span>animação em câmera lenta 40×</span>',
+  crit:'<p>Tempos de fechamento e abertura dentro da <b>faixa do fabricante</b> e próximos do ensaio de comissionamento.</p><p>Discordância entre pólos, referência IEC 62271-100: <b>fechamento ≤ 1/4 de ciclo</b> (4,2 ms em 60 Hz) e <b>abertura ≤ 1/6 de ciclo</b> (2,8 ms em 60 Hz). Confirme no manual.</p><p>Bobinas: abertura deve operar de 70% a 110% da tensão nominal de comando; fechamento de 85% a 110%.</p><p>Tempos deste modelo são ilustrativos.</p>',
+  prob:[['Pólo atrasado','discordância acima do limite; curva de curso do pólo começa depois. Folga em alavanca, pino ou haste.'],['Abertura lenta','todos os pólos atrasados; na corrente da bobina o “vale” aparece tarde. Trinco com graxa ressecada, tensão baixa na bobina.'],['Repique no fechamento','sinal do contato abre e fecha logo após o toque; sobrecurso na curva de curso. Amortecedor ou regulagem.'],['Bobina com defeito','corrente sem o vale característico ou com pico muito alto ou baixo.']],
+  scen:[
+    {id:'normal',name:'Disjuntor em bom estado',short:'Tempos e discordância aprovados',diag:null},
+    {id:'lag',name:'Pólo L3 atrasado',short:'Discordância no fechamento',diag:{s:'Fechamento L3 = 59,4 ms contra ~52 ms nos outros. Δ = 7,2 ms, acima de 4,2 ms.',i:'No oscilograma o canal do L3 fecha por último e a discordância passa do limite. Na abertura também aparece atraso (Δ 3,1 ms).',c:'Folga na alavanca do L3, pino de acoplamento gasto ou haste de interligação mal regulada.',a:'Inspecionar alavanca e pinos do L3, reapertar e regular conforme manual, lubrificar e repetir o ensaio. Comparar a curva de curso por pólo.'}},
+    {id:'slow',name:'Abertura lenta',short:'Mecanismo ou bobina com problema',diag:{s:'Abertura em ~34 ms nos três pólos, contra 22 ms de referência. Discordância normal.',i:'Os três pólos atrasam juntos, então o problema é comum: mecanismo ou comando. Na corrente da bobina o vale (núcleo andando e soltando o trinco) aparece só em ~20 ms, e não em ~6 ms.',c:'Trinco de abertura com graxa ressecada ou tensão baixa na bobina (queda na fiação, bateria fraca).',a:'Medir a tensão nos bornes da bobina durante a manobra, limpar e lubrificar o trinco conforme manual e repetir. Ensaiar também com tensão mínima.'}},
+    {id:'bounce',name:'Repique no fechamento do L2',short:'Contato abre e fecha após o toque',diag:{s:'Canal do L2 mostra duas aberturas curtas logo depois do toque.',i:'O oscilograma registra repique e a curva de curso mostra sobrecurso com oscilação no fim.',c:'Amortecedor sem óleo ou desregulado, ou regulagem de fim de curso.',a:'Verificar o amortecedor e a regulagem do curso, corrigir e repetir. Repique repetido gasta os contatos de arco.'}}
+  ],
+  build(sc){
+    const S=[];
+    const TC=sc==='lag'?[52.2,52.5,59.4]:sc==='slow'?[52.4,52.9,52.6]:sc==='bounce'?[52.0,52.4,52.2]:[52.1,52.6,52.3];
+    const TO=sc==='lag'?[22.0,22.3,25.1]:sc==='slow'?[33.8,34.2,33.9]:[22.0,22.4,22.1];
+    const leadsAll=[['C1','tm','yellow',.006,0,'up','C1'],['C2','tm','yellow',.006,1,'up','C2'],['C3','tm','yellow',.006,2,'up','C3'],['COM','tm','black',.008,0,'earth','COM'],
+      ['FECH','tm','white',.006,0,'cmdC','FECH'],['ABRE','tm','white',.006,0,'cmdO','ABRE'],['CURSO','tm','grey',.006,0,'trv','CURSO']];
+    const d=a=>Math.max(...a)-Math.min(...a);
+    const res=(k,a)=>{const lim=k==='C'?4.2:2.8;const dd=d(a);const out=[];a.forEach((t,p)=>out.push({id:k+p,label:(k==='C'?'Fechamento ':'Abertura ')+'L'+(p+1),val:fmt(t,1)+' ms',st:(k==='O'&&t>28)?'bad':(k==='C'&&t>58)?'warn':'ok'}));out.push({id:k+'d',label:'Discordância '+(k==='C'?'fechamento':'abertura'),val:fmt(dd,1)+' ms',st:dd<=lim?'ok':'bad'});return out;};
+    const tmVis=(kind,times,live,o={})=>({t:'tm',kind,times,live,bounce:o.bounce,slow:o.slow});
+    S.push({cap:'<b>Objetivo:</b> medir o tempo de fechamento e de abertura de cada pólo e a <b>simultaneidade</b> entre eles. Em 145 kV a abertura leva em torno de 20 a 30 ms e o fechamento algumas dezenas de ms.',cam:CAM.over,br:'closed',gnd:'all'});
+    S.push({cap:SAFE+' Durante o ensaio o disjuntor vai operar: avise a equipe e mantenha todos longe das partes móveis.',cam:CAM.gnd,br:'closed',gnd:'all'});
+    S.push({cap:'Mantenha o lado inferior aterrado. O analisador usa a terra como <b>comum</b> e lê se cada contato principal está aberto ou fechado.',cam:CAM.gnd,br:'closed',gnd:'lower'});
+    S.push({cap:'<b>Instrumento:</b> analisador de disjuntores. Tem canais de contato (C1 a C3), saídas de comando para as bobinas, pinça para a corrente da bobina e entrada para o transdutor de curso.',cam:CAM.inst,gnd:'lower'});
+    S.push({cap:'<b>Canais de contato:</b> um cabo em cada terminal superior (C1 = L1, C2 = L2, C3 = L3) e o comum <b>COM</b> na terra. O instrumento registra o instante exato em que cada contato toca ou separa.',cam:CAM.wide,br:'closed',gnd:'lower',leads:leadsAll.slice(0,4)});
+    S.push({cap:'<b>Comando e sensores:</b> FECH e ABRE na régua de bornes, ligados às bobinas Y3 e Y1. Pinça de corrente no fio da bobina e transdutor na haste de saída para registrar o <b>curso</b>.',cam:CAM.cab,br:'closed',gnd:'lower',leads:leadsAll,hl:'terminals'});
+    S.push({cap:'Disjuntor <b>aberto</b> e mola carregada. O próximo passo é o comando de fechamento (C).',cam:CAM.all3,br:'open',gnd:'lower',leads:leadsAll,vis:Object.assign(tmVis('close',TC,false),{empty:true})});
+    S.push({cap:'<b>Operação C:</b> o analisador energiza Y3 em t = 0 e registra quando cada pólo fecha. Veja os contatos se moverem em câmera lenta e o oscilograma sendo desenhado.',cam:CAM.all3,br:'open',gnd:'lower',leads:leadsAll,cut:true,anim:{kind:'close',times:TC},vis:tmVis('close',TC,true,{bounce:sc==='bounce'?[1]:null}),res:res('C',TC),dur:5.5});
+    if(sc==='lag')S.push({cap:'O L3 fechou em <b>59,4 ms</b>, 7,2 ms depois do L1. A discordância passa de 1/4 de ciclo (4,2 ms). <b>Reprovado.</b> Como o comando é o mesmo para os três, a causa está no caminho mecânico do L3.',cam:CAM.levers,br:'closed',gnd:'lower',leads:leadsAll,vis:tmVis('close',TC,false),hl:'levers'});
+    if(sc==='bounce')S.push({cap:'O canal do L2 <b>abre e fecha duas vezes</b> logo depois do toque: é o repique. A curva de curso mostra sobrecurso com oscilação. Suspeite do amortecedor ou da regulagem do fim de curso.',cam:CAM.cab,br:'closed',gnd:'lower',leads:leadsAll,vis:tmVis('close',TC,false,{bounce:[1]}),hl:'damper'});
+    S.push({cap:'<b>Assinatura da bobina</b> (curva amarela): a corrente sobe, cai num <b>vale</b> quando o núcleo se move e solta o trinco, sobe de novo e zera quando o contato auxiliar corta. Vale fora do lugar indica trinco travado ou bobina fraca.',cam:CAM.cab,br:'closed',gnd:'lower',leads:leadsAll,vis:tmVis('close',TC,false,{bounce:sc==='bounce'?[1]:null}),hl:'coils'});
+    S.push({cap:'<b>Operação O:</b> o analisador energiza Y1. A mola de abertura puxa os três pólos; nos contatos de arco aparece o arco (simulado). Registro dos tempos de abertura.',cam:CAM.all3,br:'closed',gnd:'lower',leads:leadsAll,cut:true,anim:{kind:'open',times:TO},vis:tmVis('open',TO,true,{slow:sc==='slow'}),res:res('O',TO),dur:4.5});
+    if(sc==='slow')S.push({cap:'Abertura em <b>~34 ms</b> nos três pólos, contra 22 ms de referência. Todos atrasam juntos, então a causa é comum. Na bobina o <b>vale aparece em ~20 ms</b>: o trinco demorou a soltar. Meça a tensão na bobina e revise a lubrificação do trinco.',cam:CAM.cab,br:'open',gnd:'lower',leads:leadsAll,vis:tmVis('open',TO,false,{slow:true}),hl:'coils'});
+    if(sc==='lag')S.push({cap:'Na abertura o L3 também atrasa (Δ 3,1 ms, acima de 2,8 ms). Ação: inspecionar <b>alavanca e pinos do L3</b>, eliminar folgas, regular a haste de interligação, lubrificar e repetir o ensaio.',cam:CAM.levers,br:'open',gnd:'lower',leads:leadsAll,vis:tmVis('open',TO,false),hl:'levers'});
+    const okAll=d(TC)<=4.2&&d(TO)<=2.8&&Math.max(...TO)<=28;
+    S.push({cap:okAll&&sc!=='bounce'?'<b>Avaliação:</b> tempos dentro da faixa e discordância de '+fmt(d(TC),1)+' ms no fechamento e '+fmt(d(TO),1)+' ms na abertura. <b>Aprovado.</b> Complete com as sequências CO e O-0,3s-CO e com o ensaio em tensão mínima.':'<b>Avaliação:</b> veja no painel o item reprovado e a ação. Depois da correção, repita C, O, CO e o ensaio em tensão mínima de comando.',cam:CAM.over,br:'open',gnd:'lower',leads:leadsAll});
+    S.push({cap:'<b>Finalização:</b> desligue o analisador, retire os cabos de comando antes dos de contato, coloque a chave em <b>Remoto</b> se for o padrão, recarregue a mola e reaplique o aterramento nos dois lados.',cam:CAM.over,br:'open',gnd:'all'});
+    return S;
+  }
+}};
+
+/* ---------- step engine ---------- */
+const capEl=document.getElementById('cap'),capText=document.getElementById('capText'),capStep=document.getElementById('capStep'),capBar=document.getElementById('capBar'),cPlay=document.getElementById('cPlay');
+function stepDur(st){return st.dur||clamp(capText.textContent.length/16,5,11);}
+function applyStep(i){
+  si=clamp(i,0,steps.length-1);const st=steps[si];stepT=0;
+  clearTest();select(null);resetFx();
+  setCut(!!st.cut);
+  if(st.br){setAll(st.br==='closed'?1:0);setState();}
+  setGrounds(st.gnd||'none');
+  (st.leads||[]).forEach(addLead);
+  (st.flows||[]).forEach(flowByName);
+  applyFx(st.fx||{});
+  if(st.hl)select(st.hl);
+  setVisor(st.vis||null);
+  if(st.anim)startTm(st.anim);
+  camTo(st.cam);
+  capText.innerHTML=st.cap;capStep.textContent='Passo '+(si+1)+'/'+steps.length;
+  renderTestPanel();
+}
+function setPlaying(p){playing=p;cPlay.textContent=p?'❚❚ Pausar':(si>=steps.length-1?'↺ Recomeçar':'▶ Reproduzir');}
+cPlay.addEventListener('click',()=>{if(!playing&&si>=steps.length-1)applyStep(0);setPlaying(!playing);});
+document.getElementById('cNext').addEventListener('click',()=>{applyStep(si+1);setPlaying(false);});
+document.getElementById('cPrev').addEventListener('click',()=>{applyStep(si-1);setPlaying(false);});
+
+const tp={cat:document.getElementById('tpCat'),title:document.getElementById('tpTitle'),obj:document.getElementById('tpObj'),scen:document.getElementById('tpScen'),res:document.getElementById('tpRes'),diag:document.getElementById('tpDiag'),crit:document.getElementById('tpCrit'),prob:document.getElementById('tpProb')};
+function renderTestPanel(){
+  const T=TESTS[mode];if(!T)return;
+  const rows=[];const idx={};
+  for(let k=0;k<=si;k++)(steps[k].res||[]).forEach(r=>{if(idx[r.id]==null){idx[r.id]=rows.length;rows.push(r);}else rows[idx[r.id]]=r;});
+  const name={ok:'OK',warn:'Atenção',bad:'Reprovado'};
+  tp.res.innerHTML=rows.length?'<table class="res">'+rows.map(r=>'<tr><td>'+r.label+'</td><td class="v">'+r.val+'</td><td class="s"><span class="chip '+r.st+'">'+name[r.st]+'</span></td></tr>').join('')+'</table>':'<p class="empty">Os valores aparecem aqui conforme as medições são feitas na animação.</p>';
+}
+function renderTestStatic(){
+  const T=TESTS[mode];
+  tp.cat.textContent=T.cat;tp.title.textContent=T.title;tp.obj.textContent=T.obj;tp.crit.innerHTML=T.crit;
+  tp.prob.innerHTML=T.prob.map(p=>'<div><b>'+p[0]+':</b> '+p[1]+'</div>').join('');
+  tp.scen.innerHTML='';T.scen.forEach(s=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',s.id===scen);b.innerHTML='<b>'+s.name+'</b><span>'+s.short+'</span>';
+    b.onclick=()=>{scen=s.id;renderTestStatic();steps=T.build(scen);applyStep(0);setPlaying(true);if(window.innerWidth<=820)stage.scrollIntoView({behavior:'smooth'});};tp.scen.appendChild(b);});
+  const sc=T.scen.find(s=>s.id===scen);
+  tp.diag.innerHTML=sc.diag?'<h3>Diagnóstico do cenário</h3><dl><dt>Sintoma</dt><dd>'+sc.diag.s+'</dd><dt>Como identificamos</dt><dd>'+sc.diag.i+'</dd><dt>Causa provável</dt><dd>'+sc.diag.c+'</dd><dt>Ação</dt><dd>'+sc.diag.a+'</dd></dl>':'<h3>Diagnóstico do cenário</h3><p>Leituras equilibradas entre pólos e dentro dos critérios. Escolha um cenário com defeito acima para ver como o problema aparece no ensaio e como chegamos à causa.</p>';
+  document.getElementById('capLegend').innerHTML=T.legend;
+}
+
+/* ---------- mode switch ---------- */
+const modesEl=document.getElementById('modes');
+function setMode(m){
+  mode=m;scen='normal';setPlaying(false);
+  modesEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+  const testing=m!=='equip';app.classList.toggle('testing',testing);
+  document.getElementById('tools').hidden=testing;capEl.hidden=!testing;
+  document.getElementById('eqPanel').hidden=testing;document.getElementById('testPanel').hidden=!testing;
+  K=0;exSl.value=0;isolate=false;clearTest();resetFx();select(null);setVisor(null);
+  Object.entries(INS).forEach(([k,v])=>v.G.visible=k===m);tmExtras.visible=m==='tm';matTest.visible=testing;
+  POLE.forEach(R=>{R.LC.visible=testing;R.tag.visible=testing;});
+  if(spin){spin=false;btnSpin.setAttribute('aria-pressed',false);controls.autoRotate=false;}
+  if(!testing){setGrounds('none');setCut(false);setAll(1);setState();renderInfo();flyTo(HOME.tgt,homePos());return;}
+  renderTestStatic();steps=TESTS[m].build(scen);applyStep(0);
+  document.getElementById('testPanel').scrollTop=0;
+}
+modesEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mouse=new V2();let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+canvas.addEventListener('pointerup',e=>{
+  if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;
+  const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mouse,camera);
+  for(const h of ray.intersectObjects(ALL,true)){
+    const o=h.object;if(o.userData.noPick)continue;
+    let vis=true,p=o;while(p){if(!p.visible){vis=false;break;}p=p.parent;}if(!vis)continue;
+    const base=orig.get(o)||o.material;if(cut&&shellMats.has(base)&&h.point.z>0.001)continue;
+    let q=o;while(q&&!q.userData.type)q=q.parent;
+    if(q){const id=q.userData.type;if(mode==='equip')select(id===selected?null:id,false);else{select(id);toast(TYPES[id].name);}return;}
+  }
+  if(mode==='equip')select(null);
+});
+const hint=document.getElementById('hint');controls.addEventListener('start',()=>{hint.style.opacity=0;});
+setTimeout(()=>{hint.style.opacity=0;},6000);
+
+/* theme */
+function applyTheme(){scene.background=null;groundMat.color.set(tok('--ground')||'#c4cbc6');HL.set(tok('--hl')||'#3b6fd4');}
+applyTheme();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);}catch(e){}
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+camera.position.copy(homePos());controls.target.copy(HOME.tgt);controls.update();
+
+/* loop */
+const clock=new THREE.Clock();
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05);const now=performance.now();
+  for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const p=Math.min(1,a.t/a.dur);a.fn(p);if(p>=1){anims.splice(i,1);a.done&&a.done();}}
+  tickTm(dt);
+  if(camTween){camTween.t+=dt;const p=ease(Math.min(1,camTween.t/camTween.d));controls.target.lerpVectors(camTween.t0,camTween.t1,p);if(camTween.p1)camera.position.lerpVectors(camTween.p0,camTween.p1,p);if(p>=1)camTween=null;}
+  for(const g of ALL){const u=g.userData;const s=u.pole!=null?SP[u.pole]:Smech;g.position.copy(u.ex).multiplyScalar(K);if(u.mv)g.position.addScaledVector(u.mv,1-s);if(u.upd)u.upd(s,C);}
+  leverPivots.forEach((p,i)=>p.rotation.z=-.32*(1-(i<3?SP[i]:Smech)));
+  arcs.forEach((a,i)=>{const tip=4.95-(1-SP[i])*STROKE,gap=4.92-tip;const on=poleOpening[i]&&K<.02&&gap>.004&&SP[i]>.05;a.visible=on;if(on){a.scale.set(.7+Math.random()*.9,gap,.7+Math.random()*.9);a.position.y=tip+gap/2;}});
+  flows.forEach(f=>{f.off=(f.off+dt*f.speed)%1;const n=f.items.length;f.items.forEach((s,k)=>{const t=(f.off+k/n)%1;s.position.copy(f.curve.getPointAt(t));});});
+  renderVisor(now);
+  if(mode!=='equip'&&steps.length){
+    if(playing){stepT+=dt;const D=stepDur(steps[si]);capBar.style.width=Math.min(100,stepT/D*100)+'%';
+      if(stepT>=D&&!tmAnim){if(si<steps.length-1)applyStep(si+1);else setPlaying(false);}}
+    else capBar.style.width=((si+1)/steps.length*100)+'%';
+  }
+  controls.update();renderer.render(scene,camera);requestAnimationFrame(frame);
+}
+renderInfo();setState();frame();
+})();
+</script>
+
+<script>
+/* BGL — monitoramento de acessos do simulador (mesmo banco do site) (sem cookies; identificador anônimo).
+   Registra página, tempo na página e origem (Google, Instagram etc.). */
+(function(){
+  try{ if(localStorage.getItem('bglNoTrack')==='1') return; }catch(e){ return; }
+  if(navigator.webdriver) return;
+  if(!/bglgroup\.com\.br$|netlify\.app$/.test(location.hostname)) return;
+
+  var NOSITE=/bglgroup\.com\.br$/.test(location.hostname), URL_API=NOSITE?'/api/track':'https://bglgroup.com.br/api/track', SESSAO_MIN=30;
+  function rid(){
+    if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
+  }
+  function ler(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+  /* Origem da visita */
+  function porNome(s){
+    s=(s||'').toLowerCase();
+    if(!s) return '';
+    if(/insta|^ig$|^ig_/.test(s)) return 'instagram';
+    if(/google|gclid|adwords/.test(s)) return 'google';
+    if(/facebook|^fb/.test(s)) return 'facebook';
+    if(/whats|^wa$/.test(s)) return 'whatsapp';
+    if(/linkedin|lnkd/.test(s)) return 'linkedin';
+    if(/bing/.test(s)) return 'bing';
+    if(/youtube|youtu\.be/.test(s)) return 'youtube';
+    return 'outros';
+  }
+  function origem(){
+    var q=new URLSearchParams(location.search), ua=navigator.userAgent||'', ref='', host='';
+    try{ if(document.referrer){ var u=new URL(document.referrer); host=u.hostname.replace(/^www\./,''); ref=host; } }catch(e){}
+    if(host===location.hostname.replace(/^www\./,'')){ host=''; ref=''; }
+    var src='';
+    if(q.get('utm_source')) src=porNome(q.get('utm_source'));
+    else if(q.get('gclid')||q.get('gbraid')||q.get('wbraid')) src='google';
+    else if(q.get('igshid')||q.get('igsh')) src='instagram';
+    else if(/Instagram/i.test(ua)) src='instagram';
+    else if(host) src=porNome(host);
+    else if(/FBAN|FBAV/i.test(ua)) src='facebook';
+    else if(q.get('fbclid')) src='facebook';
+    return {src:src, ref:ref};
+  }
+
+  var agora=Date.now(), o=origem();
+  var vid=ler('bglVid'); if(typeof vid!=='string'){ vid=rid(); gravar('bglVid',vid); }
+  var s=ler('bglSessao');
+  var nova=!s||!s.id||(agora-(s.t||0))>SESSAO_MIN*60000||(o.src&&o.src!==s.src);
+  if(nova) s={id:rid(), src:o.src||'direto', ref:o.ref};
+  s.t=agora; gravar('bglSessao',s);
+
+  var caminho=NOSITE?'/simulador':'/simulador/netlify';
+  var pv=rid();
+  function enviar(dados,beacon){
+    var corpo=JSON.stringify(dados);
+    try{
+      if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(URL_API,new Blob([corpo],{type:'text/plain'}))) return;
+      fetch(URL_API,{method:'POST',body:corpo,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
+    }catch(e){}
+  }
+  enviar({t:'v',id:pv,vid:vid,sid:s.id,path:caminho,title:document.title,src:s.src,ref:nova?s.ref:''});
+
+  /* Tempo na página: conta só enquanto a aba está visível */
+  var visivel=0, desde=document.visibilityState==='visible'?Date.now():0, ultimo=-1;
+  function acumula(){ if(desde){ visivel+=Date.now()-desde; desde=0; } }
+  function reporta(){
+    acumula();
+    var seg=Math.round(visivel/1000);
+    if(seg!==ultimo&&seg>0){ ultimo=seg; enviar({t:'d',id:pv,d:seg},true); }
+    var x=ler('bglSessao'); if(x&&x.id===s.id){ x.t=Date.now(); gravar('bglSessao',x); }
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden') reporta(); else desde=Date.now();
+  });
+  window.addEventListener('pagehide',reporta);
+  /* Aviso periódico para visitas longas (a cada 60 s visíveis) */
+  setInterval(function(){ if(document.visibilityState==='visible'){ acumula(); desde=Date.now(); var seg=Math.round(visivel/1000); if(seg-ultimo>=60){ ultimo=seg; enviar({t:'d',id:pv,d:seg}); } } },15000);
+})();
+
+</script>
+</body></html>

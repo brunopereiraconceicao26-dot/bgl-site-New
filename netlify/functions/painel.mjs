@@ -35,16 +35,19 @@ const ROBO = `(coalesce(pais,'') <> 'BR' AND (coalesce(cidade,'') IN (${DC_SQL})
                OR (pv = 1 AND coalesce(dur,0) < 2)
                OR (pv = 1 AND cidade IS NULL AND src = 'direto')))`;
 
+// Site: tudo, menos os acessos ao simulador pelo link externo (Netlify). Simulador: só /simulador.
+const ESCOPOS = { site: "path NOT LIKE '/simulador/netlify%'", sim: "path LIKE '/simulador%'" };
+
 const LOCAIS = { todos: "TRUE", br: "pais = 'BR'", ext: "coalesce(pais,'') <> 'BR'" };
 
 // Sessões do período já classificadas; "ok" aplica os filtros escolhidos.
-function base(local, robos) {
+function base(local, robos, escopo) {
   const filtro = `${LOCAIS[local]}${robos ? "" : " AND NOT robo"}`;
   return `
   sx AS (
     SELECT session_id, min(visitor_id) AS vid, min(source) AS src, min(started_at) AS ini,
            sum(duration_s)::int AS dur, count(*)::int AS pv, min(country) AS pais, min(city) AS cidade
-    FROM pageviews WHERE started_at >= now() - make_interval(days => $1)
+    FROM pageviews WHERE started_at >= now() - make_interval(days => $1) AND ${ESCOPOS[escopo]}
     GROUP BY session_id),
   sf AS (SELECT *, ${ROBO} AS robo FROM sx),
   ok AS (SELECT * FROM sf WHERE ${filtro})`;
@@ -62,8 +65,10 @@ export default async (req) => {
   let local = url.searchParams.get("local") || "todos";
   if (!(local in LOCAIS)) local = "todos";
   const robos = url.searchParams.get("robos") === "1";
-  const B = base(local, robos);
-  const NA_SESSAO = `session_id IN (SELECT session_id FROM ok)`;
+  let escopo = url.searchParams.get("escopo") || "site";
+  if (!(escopo in ESCOPOS)) escopo = "site";
+  const B = base(local, robos, escopo);
+  const NA_SESSAO = `session_id IN (SELECT session_id FROM ok) AND ${ESCOPOS[escopo]}`;
 
   try {
     // Mantém no máximo ~13 meses de histórico.
@@ -138,7 +143,7 @@ export default async (req) => {
 
     const vazio = { sessoes: 0, visitantes: 0, paginas: 0, tempo_medio: 0, google: 0, instagram: 0, rejeicao: 0 };
     return json({
-      dias, grao, local, robos,
+      dias, grao, local, robos, escopo,
       contagem: contagem[0] || { robos: 0, br: 0, ext: 0 },
       atual: resumo.find((r) => r.atual) || vazio,
       anterior: resumo.find((r) => !r.atual) || vazio,
