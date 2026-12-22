@@ -29,7 +29,7 @@ header img{height:26px;opacity:.62}
 .kick{font-size:11px;font-weight:600;letter-spacing:.32em;color:var(--silver);text-transform:uppercase}
 .trow{display:flex;align-items:center;gap:12px;margin-top:10px}
 .tit{flex:1;border-left:5px solid var(--gold);padding-left:12px}
-.tit .kick{color:var(--lgold);letter-spacing:.22em}
+.tit .kick{color:var(--lgold);letter-spacing:.14em;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .tit h1{font-size:22px;line-height:1.1;margin:2px 0 0;font-weight:700}
 #state{font-size:12px;font-weight:700;letter-spacing:.08em;padding:8px 14px;border-radius:99px;border:2px solid var(--red);color:#F09A86;background:var(--card);white-space:nowrap}
 #state.open{border-color:var(--sky);color:var(--sky)}
@@ -395,10 +395,10 @@ function breaker(E,g='brk'){
   fr.box([0,Y.beam,0],[5.6,.28,.4]);
   add(E,'frame',fr,MAT.galv,g);
   // mecanismo de molas (armário) — extremidade do polo A
-  add(E,'cab',new Geo().box([-2.0,1.75,.05],[.78,1.15,.6]),MAT.cab,g);
-  add(E,'cabD',new Geo().box([-2.0,1.75,.36],[.7,1.05,.02]).box([-1.72,1.75,.38],[.03,.18,.03]),{col:'#A9AEB4',metal:.4,gloss:55},g);
-  r.cabWin=add(E,'cabWin',new Geo().box([-2.12,1.98,.375],[.18,.12,.01]),{col:'#1C2533',gloss:95,emis:[.3,.2,.05]},g);
-  add(E,'cabRoof',new Geo().box([-2.0,2.36,.05],[.86,.06,.68]),MAT.cab,g);
+  add(E,'cab',new Geo().box([-2.0,1.75,.05],[.78,1.15,.6]),Object.assign({clip:1,cap:'#8E959E'},MAT.cab),g);
+  add(E,'cabD',new Geo().box([-2.0,1.75,.36],[.7,1.05,.02]).box([-1.72,1.75,.38],[.03,.18,.03]),{col:'#A9AEB4',metal:.4,gloss:55,clip:1,cap:'#8E959E'},g);
+  r.cabWin=add(E,'cabWin',new Geo().box([-2.12,1.98,.375],[.18,.12,.01]),{col:'#1C2533',gloss:95,emis:[.3,.2,.05],clip:1},g);
+  add(E,'cabRoof',new Geo().box([-2.0,2.36,.05],[.86,.06,.68]),Object.assign({clip:1,cap:'#8E959E'},MAT.cab),g);
   r.rod=add(E,'rod',new Geo().cyl([0,Y.beam+.05,.24],.03,4.4,12,'x'),MAT.silver,g);
   // polos
   PX.forEach((x,i)=>{const P={x};
@@ -431,7 +431,28 @@ function instrument(E,pos,ry,g='inst'){
   tx.forEach((x,i)=>P('iT'+i,new Geo().cyl([x,.445,.17],.03,.07,20),{col:tc[i],metal:.4,gloss:70}));
   return {term:i=>M4.apply(M,[tx[i],.48,.17]),screen:M4.apply(M,[-.06,.43,-.08]),scr};
 }
-window.LTB={breaker,instrument,PX,Y};
+
+// interior do painel do mecanismo (visível no corte)
+function helix(r,h,turns,w){const g=new Geo(),k=.5523*r,n=turns*4;for(let i=0;i<n;i++){const a0=i*Math.PI/2,a1=a0+Math.PI/2,y0=h*i/n,y1=h*(i+1)/n,P=a=>[r*Math.cos(a),0,r*Math.sin(a)],T=a=>[-Math.sin(a),0,Math.cos(a)];
+  const p0=P(a0),p1=P(a1),t0=T(a0),t1=T(a1);g.cable([p0[0],y0,p0[2]],[p0[0]+k*t0[0],y0+(y1-y0)/3,p0[2]+k*t0[2]],[p1[0]-k*t1[0],y0+2*(y1-y0)/3,p1[2]-k*t1[2]],[p1[0],y1,p1[2]],w,6,6)}return g}
+function mech(E,g){const r={},A=(n,geo,m)=>E.add(n,geo,Object.assign({holo:1,clip:1,cap:'#6E757E'},m),g);
+  A('mBack',new Geo().box([-2.0,1.75,-.225],[.72,1.06,.02]),{col:'#D9D3C8',gloss:30});
+  A('mFrame',new Geo().box([-2.0,1.33,-.12],[.7,.025,.2]).box([-2.0,2.17,-.12],[.7,.025,.2]).box([-2.12,1.75,-.12],[.025,.85,.2]),{col:'#8C939C',metal:.6,gloss:50});
+  r.sC=A('mSprC',helix(.075,1,9,.013),{col:'#D8B26A',metal:.6,gloss:70});r.sCp=[-2.24,1.36,-.11];
+  r.sO=A('mSprO',helix(.05,1,8,.011),{col:'#C9463D',metal:.4,gloss:60});r.sOp=[-2.0,1.4,-.11];
+  A('mRods',new Geo().cyl([-2.24,1.75,-.11],.012,.85).cyl([-2.0,1.72,-.11],.01,.7),{col:'#C9CED6',metal:.8,gloss:70});
+  r.mot=A('mMotor',new Geo().cyl([-1.75,1.45,-.11],.065,.2,24,'x').box([-1.86,1.45,-.11],[.05,.15,.15]),{col:'#3A3F4A',metal:.4,gloss:50});
+  r.gear=A('mGear',new Geo().cyl([0,0,0],.085,.03,28,'x'),{col:'#A3AAB3',metal:.8,gloss:60});r.gp=[-1.78,1.72,-.11];
+  r.coil=A('mCoil',new Geo().cyl([-1.78,1.98,-.11],.03,.07).cyl([-1.78,2.08,-.11],.03,.07),{col:'#C9804A',metal:.6,gloss:70});
+  A('mCoilB',new Geo().box([-1.78,1.98,-.17],[.09,.09,.05]).box([-1.78,2.08,-.17],[.09,.09,.05]),{col:'#2A2D33',gloss:40});
+  A('mAux',new Geo().box([-1.72,1.75,-.15],[.08,.14,.1]),{col:'#2A2D33',gloss:40});
+  A('mCount',new Geo().box([-2.12,1.98,-.02],[.16,.08,.04]),{col:'#ECECEC',gloss:60});
+  const tb=new Geo();for(let i=0;i<14;i++)tb.box([-2.3+i*.042,1.24,-.17],[.034,.06,.06]);A('mTB',tb,{col:'#2A2D33',gloss:40});
+  const tw=new Geo();for(let i=0;i<14;i++)tw.box([-2.3+i*.042,1.272,-.142],[.028,.012,.004]);A('mTBw',tw,{col:'#F2EFE8',gloss:40});
+  A('mHeat',new Geo().box([-1.72,1.26,-.15],[.1,.06,.06]),{col:'#8C939C',metal:.5,gloss:40});
+  const w=new Geo();[[-1.78,1.98],[-1.78,2.08],[-1.72,1.75],[-1.75,1.45]].forEach(([x,y],k)=>w.cable([x+.03,y,-.16],[x+.06,y-.1,-.18],[-2.0+k*.05,1.4,-.19],[-2.0+k*.05,1.27,-.17],.006,12,5));A('mWire',w,{col:'#1A1C20',gloss:40});
+  return r}
+window.LTB={breaker,instrument,mech,PX,Y};
 })();
 
 </script>
@@ -449,6 +470,8 @@ cv.width=Math.max(2,stage.clientWidth*DPR|0);cv.height=Math.max(2,stage.clientHe
 const E=new Engine(cv);
 const floor=E.add('floor',new Geo().quad([0,0,0],300,300),{grid:1},'floor');
 const BR=LTB.breaker(E,'brk');
+const MECH=LTB.mech(E,'brk');
+const MSTAT=['mBack','mFrame','mRods','mMotor','mCoil','mCoilB','mAux','mCount','mTB','mTBw','mHeat','mWire'];
 const INS=LTB.instrument(E,[-1.0,0,2.5],.35,'inst');
 const tp=i=>[LTB.PX[i]-.3,LTB.Y.flT+.03,0],bp=i=>[LTB.PX[i]+.3,LTB.Y.flL+.03,0];
 const T=[0,1,2,3].map(i=>INS.term(i));
@@ -476,7 +499,11 @@ const COMP=[
  {id:'sup',n:'Isolador suporte',d:'Isola a câmara da terra. Por dentro passa a haste isolante que leva o movimento do mecanismo ao contato móvel.',p:['sup0','sup1','sup2'],a:[2,3.6,.2]},
  {id:'ter',n:'Terminais de alta tensão',d:'Flanges superior e inferior com as placas de conexão da linha e do barramento.',p:['flT0','flT1','flT2','flL0','flL1','flL2'],a:[-2.3,5.78,0]},
  {id:'den',n:'Densostato de SF6',d:'Monitora a densidade do gás compensada pela temperatura. Dá alarme e, em nível mais baixo, bloqueia a operação.',p:['dens0','dens1','dens2','densF0','densF1','densF2'],a:[.12,2.75,.33]},
- {id:'mec',n:'Mecanismo de molas',d:'Armazena energia em molas para abrir e fechar. O motor recarrega a mola de fechamento após cada fechamento.',p:['cab','cabD','cabWin','cabRoof'],a:[-2,2.4,.36]},
+ {id:'mec',n:'Painel do mecanismo',d:'Caixa de comando com as molas, o motor, as bobinas e os bornes. Use Corte para ver por dentro.',p:['cab','cabD','cabWin','cabRoof'],a:[-2,2.4,.36]},
+ {id:'msp',n:'Molas de fechamento e abertura',d:'Dentro do painel. A mola de fechamento (dourada) fecha o disjuntor e a de abertura (vermelha) o abre. As duas guardam energia para operar mesmo sem alimentação.',p:['mSprC','mSprO'],a:[-2.12,1.75,0],cut:1,mech:1},
+ {id:'mot',n:'Motor de carregamento',d:'Recarrega a mola de fechamento logo depois de cada fechamento, deixando o disjuntor pronto para religar.',p:['mMotor','mGear'],a:[-1.75,1.45,0],cut:1,mech:1},
+ {id:'bob',n:'Bobinas de abertura e fechamento',d:'Recebem o comando elétrico do relé ou do operador e destravam a mola correspondente.',p:['mCoil','mCoilB'],a:[-1.78,2.03,0],cut:1,mech:1},
+ {id:'bor',n:'Bornes, contatos auxiliares e contador',d:'Régua de bornes da fiação de comando, contatos auxiliares que informam a posição do disjuntor e contador de operações.',p:['mTB','mTBw','mAux','mCount'],a:[-2.0,1.27,0],cut:1,mech:1},
  {id:'hst',n:'Haste de interligação',d:'Transmite o movimento do mecanismo aos três polos ao mesmo tempo (acionamento tripolar).',p:['rod'],a:[1,2.62,.24]},
  {id:'est',n:'Estrutura e aterramento',d:'Estrutura galvanizada sobre fundações, ligada à malha de terra da subestação.',p:['frame','gnd'],a:[2.6,1.2,.6]}];
 const emisSave={};
@@ -485,12 +512,12 @@ function highlight(id){for(const c of COMP)for(const n of c.p){const q=part(n);i
 // ---------- estado ----------
 const S={mode:'eq',sub:'comp',sel:null,open:0,openT:0,ex:0,exT:0,cut:0,rot:0,view:0,step:0,play:0,defect:{rc:0,ir:0,tm:0}};
 let az=.55,el=.2,dist=14,tgt=[0,2.9,0],dirty=1,camAnim=null;
-const VIEWS=[{n:'geral',t:[0,2.9,0],az:.55,el:.2,d:14},{n:'polo A',t:[-2,4.6,0],az:.35,el:.12,d:4.2},{n:'mecanismo',t:[-2,1.8,.3],az:.4,el:.12,d:3.6},{n:'câmaras',t:[0,5,0],az:0,el:.05,d:5.6}];
+const VIEWS=[{n:'geral',t:[0,2.9,0],az:.55,el:.2,d:14},{n:'polo A',t:[-2,4.6,0],az:.35,el:.12,d:4.2},{n:'mecanismo',t:[-2,1.68,0],az:.3,el:.12,d:3.6},{n:'câmaras',t:[0,5,0],az:0,el:.05,d:5.6}];
 function flyTo(v,ms=700){camAnim={a:{t:tgt.slice(),az,el,d:dist},b:v,t0:performance.now(),ms}}
 
 // operação: open 0..1 com polos levemente defasados
-const OFF=[0,.03,.06];let opAnim=null;
-function operate(to){if(opAnim)return;opAnim={from:S.open,to,t0:performance.now()};S.open=to;setState()}
+const OFF=[0,.03,.06];let opAnim=null,lastOp=null;
+function operate(to){if(opAnim)return;opAnim={from:S.open,to,t0:performance.now()};lastOp={to,t0:opAnim.t0};S.open=to;setState()}
 function poleK(i,now){if(!opAnim)return S.open;const k=cl((now-opAnim.t0)/1000*4-OFF[i]*(S.defect.tm&&S.mode==='tm'&&i===2?4:1));return lerp(opAnim.from,opAnim.to,ease(k))}
 
 // ---------- render ----------
@@ -511,6 +538,11 @@ function frame(now){
   const e=S.exT,up=n=>{const q=part(n);if(q)q.M=M4.trs([0,e,0])},mid=n=>{const q=part(n);if(q)q.M=M4.trs([0,e*.55,0])};
   [0,1,2].forEach(i=>{up('flT'+i);up('fix'+i);mid('ch'+i);mid('noz'+i);mid('flL'+i)});
   ['cab','cabD','cabWin','cabRoof'].forEach(n=>{const q=part(n);if(q)q.M=M4.trs([-e*.9,0,e*.4])});
+  const mo=[-e*.9,0,e*.4];MSTAT.forEach(n=>{const q=part(n);if(q)q.M=M4.trs(mo)});
+  const lo=lastOp,age=lo?(now-lo.t0)/1000:9;let lO,lC,motOn=false;
+  if(!lo){lO=S.open?.6:.4;lC=.55}else if(lo.to===1){lO=lerp(.4,.6,cl(age/.15));lC=.55}else{lO=lerp(.6,.4,cl(age/.15));lC=age<.15?lerp(.55,.78,age/.15):age<.35?.78:lerp(.78,.55,cl((age-.35)/1.2));motOn=age>.35&&age<1.55}
+  MECH.sC.M=M4.trs(V3.add(MECH.sCp,mo),0,[1,lC,1]);MECH.sO.M=M4.trs(V3.add(MECH.sOp,mo),0,[1,lO,1]);MECH.gear.M=M4.trs(V3.add(MECH.gp,mo),Math.PI/2);
+  if(!S.sel||!['mot'].includes(S.sel))MECH.mot.emis=motOn?[.5,.32,.06]:[0,0,0];if(motOn||age<.4)anim=true;
   // gás e fluxo
   if(arcOn){const age=(now-opAnim.t0)/1000;for(let k=0;k<gas.n;k++){const i=k%3,a=k*2.39,rr=Math.min(.24,.05+age*.5),yy=5.0+(Math.sin(k*7.1)*.5)*.5*Math.min(1,age*3);gas.pos.set([LTB.PX[i]+rr*Math.cos(a),yy+e*.55,rr*Math.sin(a)*.6+.05],k*3);gas.alp[k]=.55*(1-age/.6)}gas.visible=true}else gas.visible=false;
   const fl=S.mode==='rc'&&S.step>=3&&!S.open;
@@ -526,7 +558,7 @@ function frame(now){
 }
 // rótulos sobre o 3D
 function drawLabels(){const L=$('labels');let h='';const pr=q=>{const p=E.project(q);return [p[0]/DPR,p[1]/DPR]};
-  if(S.mode==='eq'&&S.sel){const c=COMP.find(x=>x.id===S.sel);const a=c.a.slice();if(['cam','noz','con','ter'].includes(c.id))a[1]+=S.exT*.55;const [x,y]=pr(a);h+=`<div class="pin" style="left:${x}px;top:${y-6}px">${esc(c.n)}</div>`}
+  if(S.mode==='eq'&&S.sel){const c=COMP.find(x=>x.id===S.sel);const a=c.a.slice();if(['cam','noz','con','ter'].includes(c.id))a[1]+=S.exT*.55;if(c.mech){a[0]-=S.exT*.9;a[2]+=S.exT*.4}const [x,y]=pr(a);h+=`<div class="pin" style="left:${x}px;top:${y-6}px">${esc(c.n)}</div>`}
   if(S.mode!=='eq'&&S.step>=3){const r=READ[S.mode]();if(r){const [x,y]=pr(INS.screen);h+=`<div class="read" style="left:${x}px;top:${y}px">${esc(r)}</div>`}}
   L.innerHTML=h}
 
@@ -553,7 +585,7 @@ $('exbtn').onclick=()=>{S.ex=S.ex?0:1;$('exbtn').setAttribute('aria-pressed',!!S
 function toggleCut(){S.cut=S.cut?0:1;$('cutbtn').setAttribute('aria-pressed',!!S.cut);dirty=1}
 $('cutbtn').onclick=toggleCut;
 $('rotbtn').onclick=()=>{S.rot=S.rot?0:1;$('rotbtn').setAttribute('aria-pressed',!!S.rot)};
-$('viewbtn').onclick=()=>{S.view=(S.view+1)%VIEWS.length;const v=VIEWS[S.view];$('viewbtn').textContent='Vista: '+v.n;flyTo(v)};
+$('viewbtn').onclick=()=>{S.view=(S.view+1)%VIEWS.length;const v=VIEWS[S.view];$('viewbtn').textContent='Vista: '+v.n;if(v.n==='mecanismo'&&!S.cut)toggleCut();flyTo(v)};
 
 // ---------- ensaios ----------
 const TESTS={
@@ -629,7 +661,7 @@ function drawChart(){const s=$('tchart');if(!s)return;const W=s.clientWidth||320
 new ResizeObserver(()=>drawChart()).observe($('panel'));
 function bindPanel(){
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;S.step=0;S.play=0;if(S.sub==='func'){if(!S.cut)toggleCut();flyTo(VIEWS[3]);applyFunc()}renderPanel()});
-  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selectComp(S.sel===b.dataset.c?null:b.dataset.c);if(S.sel){const c=COMP.find(x=>x.id===S.sel);flyTo({t:c.a.map((v,i)=>i===1?v+(['cam','noz','con','ter'].includes(c.id)?S.ex*.55:0):v),az,el:.15,d:c.id==='est'?9:4.5})}else highlight(null)});
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selectComp(S.sel===b.dataset.c?null:b.dataset.c);if(S.sel){const c=COMP.find(x=>x.id===S.sel);if(c.mech)flyTo({t:[-2-S.ex*.9,1.68,S.ex*.4],az:.25,el:.12,d:3.5});else flyTo({t:c.a.map((v,i)=>i===1?v+(['cam','noz','con','ter'].includes(c.id)?S.ex*.55:0):v),az,el:.15,d:c.id==='est'?9:4.5})}else highlight(null)});
   const n=$('next'),p=$('prev'),pl=$('playb');const total=()=>S.mode==='eq'?FUNC.length:TESTS[S.mode].steps.length;
   if(n)n.onclick=()=>go(Math.min(total()-1,S.step+1));if(p)p.onclick=()=>go(Math.max(0,S.step-1));
   if(pl)pl.onclick=()=>{S.play=S.play?0:1;if(S.play&&S.step>=total()-1)S.step=-1;if(S.play)tick();renderPanel()};
@@ -637,7 +669,7 @@ function bindPanel(){
 let playT=null;
 function tick(){clearTimeout(playT);if(!S.play)return;const total=S.mode==='eq'?FUNC.length:TESTS[S.mode].steps.length;if(S.step<total-1){go(S.step+1);playT=setTimeout(tick,2600)}else{S.play=0;renderPanel()}}
 function go(i){S.step=i;if(S.mode==='eq')applyFunc();else applyTest();renderPanel();dirty=1}
-function applyFunc(){const f=FUNC[S.step];if(!f)return;if(S.step===0&&S.open)operate(0);if(S.step>=3&&!S.open)operate(1);if(S.step===6&&!S.open)operate(1)}
+function applyFunc(){const f=FUNC[S.step];if(!f)return;if(S.step===1){if(!S.cut)toggleCut();highlight('bob');flyTo({t:[-2,1.68,0],az:.25,el:.12,d:3.5})}else{highlight(null);if(S.step>=2)flyTo(VIEWS[3])}if(S.step===0&&S.open)operate(0);if(S.step>=3&&!S.open)operate(1);if(S.step===6&&!S.open)operate(1)}
 function applyTest(){const m=S.mode;if(m==='rc'&&S.open)operate(0);if(m==='ir'){if(S.step===2||S.step===3){if(!S.open)operate(1)}}if(m==='tm'){if(S.step===2&&S.open)operate(0);if(S.step===2&&!S.open){S.open=1;operate(0)}if(S.step===3&&!S.open)operate(1)}}
 function setMode(m){$('panel').scrollTop=0;S.mode=m;S.step=0;S.play=0;clearTimeout(playT);document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.m===m);if(b.dataset.m===m)b.scrollIntoView({block:'nearest',inline:'center'})});
   if(m!=='eq'){S.sel=null;highlight(null);if(S.cut)toggleCut();if(S.ex){S.ex=0;$('exbtn').setAttribute('aria-pressed','false')}flyTo(TESTS[m].cam)}else flyTo(VIEWS[S.view]);
