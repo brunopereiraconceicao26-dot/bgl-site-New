@@ -11,6 +11,7 @@
 
 /* Banner principal (home) */
 .ph-hero-main   {--img:url("https://images.unsplash.com/photo-1543489816-c87b0f5f7dd4?auto=format&fit=crop&w=2200&q=72")}  /* torre de transmissão sob nuvens alaranjadas */
+.ph-hero-fault  {--img:url("oscilografia.svg")}  /* ilustração própria: oscilografia de uma falta na fase A */
 .ph-hero-oil    {--img:url("https://images.unsplash.com/photo-1780396140802-52309c205050?auto=format&fit=crop&w=2200&q=72")}  /* subestação com transformadores e linhas */
 .ph-hero-thermo {--img:url("https://images.unsplash.com/photo-1783419752280-46a2073ef7dc?auto=format&fit=crop&w=2200&q=72")}    /* painel elétrico aberto com disjuntores */
 .ph-hero-net    {--img:url("https://images.unsplash.com/photo-1594915440248-1e419eba6611?auto=format&fit=crop&w=2200&q=72")}  /* fibra óptica em switch */

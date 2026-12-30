@@ -243,3 +243,14 @@ h3,.tabpanel .card h3,.solcard h3,.pgrid h3{font-weight:600;letter-spacing:-.008
 
 /* Etiquetas das experiências */
 .tabpanel .card .ix{font:600 11px/1 var(--f-body);letter-spacing:.12em;color:var(--accent)}
+
+/* Plataforma em destaque (menu e home) */
+.mega-grid a.feat{grid-column:1/-1;background:var(--accent-soft);border:1px solid var(--line)}
+.mega-grid .tag{display:inline-block;margin-left:8px;padding:4px 8px;border-radius:999px;background:var(--navy);color:#fff;font:600 11px/1 var(--f-body);vertical-align:2px}
+.pfeat{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);margin-bottom:24px;border-radius:2px;overflow:hidden;background:#04102c;color:#fff}
+.pfeat-tx{padding:clamp(28px,4vw,52px)}
+.pfeat h3{margin-top:18px;font-size:clamp(28px,3.2vw,42px);line-height:1.08;color:#fff}
+.pfeat p{margin-top:14px;max-width:52ch;font-size:17px;line-height:1.6;color:#C7D1E0}
+.pfeat .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.pfeat-art{min-height:220px;background:url("oscilografia.svg") 68% 50%/cover}
+@media (max-width:860px){.pfeat{grid-template-columns:1fr}.pfeat-art{order:-1;min-height:170px}}
