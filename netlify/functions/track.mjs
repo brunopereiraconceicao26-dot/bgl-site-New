@@ -4,7 +4,10 @@ import { neon } from "@neondatabase/serverless";
 const sql = neon(process.env.ANALYTICS_DATABASE_URL);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID = /^[a-z0-9-]{8,40}$/i;
-const FONTES = new Set(["google", "instagram", "facebook", "linkedin", "whatsapp", "bing", "youtube", "direto", "outros"]);
+const FONTES = new Set(["google", "instagram", "facebook", "linkedin", "whatsapp", "bing", "youtube", "direto", "outros", "site"]);
+// Plataformas aceitas em /app/<projeto do Netlify> (assets/bgl-acessos.js).
+const APPS = new Set(["bgl-fault-intelligence", "bgl-electrical-suite", "bgl-netscan", "bgl-oilscan", "bgl-safety-lab", "bgl-thermo",
+  "bgl-fire-intelligence", "bgl-nexus", "bgl-reliability", "bgl-fleet", "bgl-vision-inspection"]);
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|monitor|curl|python|wget/i;
 
 const vazio = () => new Response(null, { status: 204 });
@@ -30,6 +33,7 @@ export default async (req, context) => {
       if (!ID.test(b.vid || "") || !ID.test(b.sid || "")) return new Response(null, { status: 400 });
       const fonte = FONTES.has(b.src) ? b.src : "outros";
       const caminho = (corta(b.path, 200) || "/").replace(/[^\w\-./#]/g, "");
+      if (caminho.startsWith("/app/") && !APPS.has(caminho.split("/")[2])) return new Response(null, { status: 400 });
       await sql.query(
         `INSERT INTO pageviews (id, visitor_id, session_id, path, title, source, referrer, device, country, city)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,

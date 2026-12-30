@@ -127,6 +127,7 @@ section+section{margin-top:14px}
 .vazio{color:var(--ink-3);font-size:14px;padding:18px 0;text-align:center}
 .nota{color:var(--ink-3);font-size:12.5px;margin-top:18px;line-height:1.6}
 .carregando{opacity:.45;transition:opacity .2s}
+.pg small a{color:var(--ink-3)}.lkapp{display:block;background:none;border:0;padding:4px 0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.lkapp:hover,.lkapp[aria-pressed=true]{text-decoration-color:currentColor}
 </style>
 </head><body>
 
@@ -148,7 +149,7 @@ section+section{margin-top:14px}
     <h1><span id="titulo">Monitoramento de visitantes</span><small id="atualizado">—</small></h1>
     <button class="sair" id="sair">Sair</button>
   </div>
-  <div class="abas" role="tablist" aria-label="O que monitorar"><button role="tab" data-e="site">Site</button><button role="tab" data-e="sim">Monitoramento de simulador</button></div>
+  <div class="abas" role="tablist" aria-label="O que monitorar"><button role="tab" data-e="site">Site</button><button role="tab" data-e="sim">Monitoramento de simulador</button><button role="tab" data-e="apps">Plataformas</button></div>
   <div class="periodos" role="group" aria-label="Período">
     <button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button><button data-d="180">6 meses</button><button data-d="365">1 ano</button>
   </div>
@@ -161,6 +162,14 @@ section+section{margin-top:14px}
 
 <main class="wrap" id="conteudo">
   <section class="grid kpis" id="kpis"></section>
+
+  <section class="card" id="cardApps" hidden>
+    <div class="chart-head">
+      <div><h2>Acessos por plataforma</h2><div class="sub">Toque em uma plataforma para ver só os acessos dela</div></div>
+      <button class="toggle" id="todasApps" hidden>Ver todas</button>
+    </div>
+    <div class="scroll"><table class="tbl" id="apps"></table></div>
+  </section>
 
   <section class="card">
     <div class="chart-head">
@@ -197,26 +206,31 @@ section+section{margin-top:14px}
   </section>
 
   <p class="nota">As visitas feitas deste aparelho depois de entrar no painel não são contadas. Robôs ficam escondidos por padrão: acessos de fora do Brasil vindos de data centers (Meta, Google, Amazon e hospedagens) ou que abrem uma página só e saem na hora. Toque em “🤖 Robôs” para vê-los. Visitantes são identificados de forma anônima, sem cookies e sem dados pessoais.
-  Para separar com precisão o tráfego do Instagram, use na bio o link <span class="mono">bglgroup.com.br/?utm_source=instagram</span>. Histórico guardado por até 13 meses. Na aba Monitoramento de simulador entram os acessos ao simulador do disjuntor, pela página do site (bglgroup.com.br/simulador) e pelo link da bio (ltb145kv.netlify.app).</p>
+  Para separar com precisão o tráfego do Instagram, use na bio o link <span class="mono">bglgroup.com.br/?utm_source=instagram</span>. Histórico guardado por até 13 meses. Na aba Monitoramento de simulador entram os acessos ao simulador do disjuntor, pela página do site (bglgroup.com.br/simulador) e pelo link da bio (ltb145kv.netlify.app). Na aba Plataformas entram os aplicativos da BGL, contados a partir da instalação do contador em cada um; quem usa duas plataformas conta como um visitante em cada. Para tirar os seus próprios acessos, toque em “não contar este aparelho” na linha da plataforma.</p>
 </main>
 </div>
 
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)};
-  var CHAVE='bglPainelSenha', senha=null, dias=90, dados=null, local='todos', robos=false, escopo='site';
-  try{escopo=localStorage.getItem('bglPainelEscopo')==='sim'?'sim':'site'}catch(e){}
+  var CHAVE='bglPainelSenha', senha=null, dias=90, dados=null, local='todos', robos=false, escopo='site', app='';
+  try{escopo=localStorage.getItem('bglPainelEscopo')||'site'}catch(e){}
+  if(['site','sim','apps'].indexOf(escopo)<0)escopo='site';
   try{local=localStorage.getItem('bglPainelLocal')||'todos';robos=localStorage.getItem('bglPainelRobos')==='1'}catch(e){}
   if(['todos','br','ext'].indexOf(local)<0)local='todos';
-  var NOMES={google:'Google',instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',whatsapp:'WhatsApp',bing:'Bing',youtube:'YouTube',direto:'Acesso direto',outros:'Outros sites'};
+  var NOMES={google:'Google',instagram:'Instagram',facebook:'Facebook',linkedin:'LinkedIn',whatsapp:'WhatsApp',bing:'Bing',youtube:'YouTube',direto:'Acesso direto',site:'Site da BGL',outros:'Outros sites'};
   var COR={google:'var(--s-google)',instagram:'var(--s-insta)'};
   var PAG={'/simulador':'Simulador · página do site','/simulador/netlify':'Simulador · link da bio (Netlify)','/':'Início','/eletrica':'Elétrica','/ensaios':'Ensaios e diagnóstico','/telecom':'Telecom','/automacao':'Automação','/seguranca':'CFTV e controle de acesso','/incendio':'Alarme de incêndio','/plataformas':'Plataformas','/empresa':'A BGL','/contato':'Contato','/codigo-de-etica':'Código de ética'};
+  var APPS={'bgl-fault-intelligence':'Fault Intelligence','bgl-electrical-suite':'Electrical Suite','bgl-netscan':'NetScan','bgl-oilscan':'OilScan','bgl-safety-lab':'Electrical Safety Lab','bgl-thermo':'Thermo Intelligence','bgl-fire-intelligence':'Fire Intelligence','bgl-nexus':'Nexus','bgl-reliability':'Reliability','bgl-fleet':'Fleet','bgl-vision-inspection':'Vision Inspection'};
+  var TELAS={'':'abertura','app':'analisador','entrar':'entrada','login':'entrada','conta':'conta','admin':'administração'};
   function corDe(s){return COR[s]||'var(--s-outros)'}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function num(n){return (n||0).toLocaleString('pt-BR')}
   function tempo(s){s=Math.round(s||0);if(s<60)return s+' s';var m=Math.floor(s/60),r=s%60;if(m<60)return m+' min'+(r?' '+r+' s':'');return Math.floor(m/60)+' h '+(m%60)+' min'}
   function pct(a,b){return b?Math.round(a*100/b):0}
-  function nomePag(p){var base=p.split('#')[0];var n=PAG[base]||base;return p.indexOf('#')>-1?n+' · '+p.split('#')[1]:n}
+  function nomePag(p){
+    if(p.indexOf('/app/')===0){var x=p.split('/'),r=x.slice(3),es=r[0]==='es';if(es)r.shift();r=r.join('/');return (APPS[x[2]]||x[2])+' · '+(TELAS[r]||r)+(es?' (espanhol)':'')}
+    var base=p.split('#')[0];var n=PAG[base]||base;return p.indexOf('#')>-1?n+' · '+p.split('#')[1]:n}
 
   /* ---------- acesso ---------- */
   try{senha=localStorage.getItem(CHAVE)}catch(e){}
@@ -224,7 +238,9 @@ section+section{margin-top:14px}
   $('#sair').addEventListener('click',function(){try{localStorage.removeItem(CHAVE)}catch(e){}senha=null;$('#app').hidden=true;$('#login').hidden=false;$('#senha').value=''});
   document.querySelectorAll('.periodos button').forEach(function(b){b.addEventListener('click',function(){dias=+b.dataset.d;carregar()})});
   document.querySelectorAll('.filtros [data-l]').forEach(function(b){b.addEventListener('click',function(){local=b.dataset.l;try{localStorage.setItem('bglPainelLocal',local)}catch(e){}carregar()})});
-  document.querySelectorAll('.abas [data-e]').forEach(function(b){b.addEventListener('click',function(){escopo=b.dataset.e;try{localStorage.setItem('bglPainelEscopo',escopo)}catch(e){}carregar()})});
+  document.querySelectorAll('.abas [data-e]').forEach(function(b){b.addEventListener('click',function(){escopo=b.dataset.e;app='';try{localStorage.setItem('bglPainelEscopo',escopo)}catch(e){}carregar()})});
+  $('#apps').addEventListener('click',function(e){var b=e.target.closest('[data-app]');if(b){app=app===b.dataset.app?'':b.dataset.app;carregar()}});
+  $('#todasApps').addEventListener('click',function(){app='';carregar()});
   $('#robos').addEventListener('click',function(){robos=!robos;try{localStorage.setItem('bglPainelRobos',robos?'1':'0')}catch(e){}carregar()});
 
   function carregar(doLogin){
@@ -233,9 +249,9 @@ section+section{margin-top:14px}
     document.querySelectorAll('.filtros [data-l]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===local)});
     $('#robos').setAttribute('aria-pressed',robos);
     document.querySelectorAll('.abas [data-e]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.e===escopo)});
-    var sim=escopo==='sim';$('#titulo').textContent=sim?'Monitoramento de simulador':'Monitoramento de visitantes';$('#chartTit').textContent=sim?'Acessos ao simulador por origem':'Tendência de visitas por origem';document.title=(sim?'Simulador':'Painel de visitantes')+' · BGL Group';
+    var sim=escopo==='sim',pl=escopo==='apps';$('#titulo').textContent=sim?'Monitoramento de simulador':pl?'Monitoramento de plataformas':'Monitoramento de visitantes';$('#chartTit').textContent=sim?'Acessos ao simulador por origem':pl?'Acessos '+(app?'ao '+(APPS[app]||app):'às plataformas')+' por origem':'Tendência de visitas por origem';document.title=(sim?'Simulador':pl?'Plataformas':'Painel de visitantes')+' · BGL Group';
     $('#conteudo').classList.add('carregando');
-    fetch('/api/painel?dias='+dias+'&local='+local+'&robos='+(robos?1:0)+'&escopo='+escopo,{headers:{'x-painel-senha':senha},cache:'no-store'})
+    fetch('/api/painel?dias='+dias+'&local='+local+'&robos='+(robos?1:0)+'&escopo='+escopo+(app?'&app='+app:''),{headers:{'x-painel-senha':senha},cache:'no-store'})
       .then(function(r){if(r.status===401)throw 'senha';if(!r.ok)throw 'falha';return r.json()})
       .then(function(d){
         try{localStorage.setItem(CHAVE,senha);localStorage.setItem('bglNoTrack','1')}catch(e){}
@@ -260,7 +276,7 @@ section+section{margin-top:14px}
     $('#atualizado').textContent='Atualizado '+new Date(d.gerado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
     var k=[
       ['Visitantes únicos',num(a.visitantes),delta(a.visitantes,b.visitantes)],
-      [escopo==='sim'?'Acessos ao simulador':'Visitas',num(a.sessoes),delta(a.sessoes,b.sessoes)],
+      [escopo==='sim'?'Acessos ao simulador':escopo==='apps'?'Acessos':'Visitas',num(a.sessoes),delta(a.sessoes,b.sessoes)],
       ['Páginas vistas',num(a.paginas),delta(a.paginas,b.paginas)],
       ['Tempo médio por visita',tempo(a.tempo_medio),delta(a.tempo_medio,b.tempo_medio)],
       ['<i class="dot" style="background:var(--s-google)"></i>Vindos do Google',num(a.google)+' <small style="font-size:14px;color:var(--ink-3)">'+pct(a.google,a.sessoes)+'%</small>',delta(a.google,b.google)],
@@ -269,7 +285,7 @@ section+section{margin-top:14px}
     var c=d.contagem||{};
     $('#cBr').textContent=num(c.br);$('#cExt').textContent=num(c.ext);$('#cTodos').textContent=num((c.br||0)+(c.ext||0));$('#cRobos').textContent=num(c.robos);
     $('#kpis').innerHTML=k.map(function(x){return '<div class="card kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="d">'+x[2]+'</div></div>'}).join('');
-    grafico(d);fontes(d);paginas(d);recentes(d);
+    grafico(d);fontes(d);paginas(d);recentes(d);plataformas(d);
   }
 
   /* série contínua (preenche dias/semanas sem visitas) */
@@ -352,6 +368,19 @@ section+section{margin-top:14px}
       :'<div class="vazio">Nenhuma visita registrada no período.</div>';
     var nd={celular:'Celular',computador:'Computador',tablet:'Tablet'},td=d.dispositivos.reduce(function(s,x){return s+x.n},0);
     $('#devs').innerHTML=td?d.dispositivos.map(function(x){return '<span>'+(nd[x.d]||x.d)+' <b>'+pct(x.n,td)+'%</b></span>'}).join(''):'';
+  }
+
+  /* quadro por plataforma: lista todas, inclusive as que não tiveram acesso */
+  function plataformas(d){
+    var pl=d.escopo==='apps';$('#cardApps').hidden=!pl;if(!pl)return;
+    $('#todasApps').hidden=!d.app;
+    var v={};(d.apps||[]).forEach(function(a){v[a.app]=a});
+    var L=Object.keys(APPS).map(function(k){return v[k]||{app:k,sessoes:0,visitantes:0,dur:0}}).sort(function(a,b){return b.sessoes-a.sessoes||APPS[a.app].localeCompare(APPS[b.app])});
+    var max=Math.max(1,L[0].sessoes);
+    $('#apps').innerHTML='<thead><tr><th>Plataforma</th><th class="n">Acessos</th><th class="n">Visitantes</th><th class="n">Tempo médio</th><th class="n">Último acesso</th></tr></thead><tbody>'+L.map(function(a){
+      return '<tr'+(d.app&&d.app!==a.app?' style="opacity:.45"':'')+'><td class="pg"><button class="lkapp" data-app="'+a.app+'" aria-pressed="'+(d.app===a.app)+'">'+esc(APPS[a.app])+'</button><small><a href="https://'+a.app+'.netlify.app/?bgl=nao-contar" target="_blank" rel="noopener">não contar este aparelho</a></small>'+
+        (a.sessoes?'<div class="bar" style="width:'+Math.max(4,a.sessoes*100/max)+'%"><i style="flex:1;background:var(--s-outros)"></i></div>':'')+'</td>'+
+        '<td class="n">'+num(a.sessoes)+'</td><td class="n">'+num(a.visitantes)+'</td><td class="n">'+(a.sessoes?tempo(a.dur/a.sessoes):'—')+'</td><td class="n">'+(a.ultimo?new Date(a.ultimo).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—')+'</td></tr>'}).join('')+'</tbody>';
   }
 
   function paginas(d){

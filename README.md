@@ -14,7 +14,8 @@ Publicação: Netlify (publica a raiz do repositório, sem build). O formulário
 - `assets/track.js` – registra página, tempo na página e origem (Google, Instagram etc.) de cada visita, sem cookies.
 - `netlify/functions/track.mjs` (`/api/track`) – grava as visitas no banco Neon `bgl-site-analytics`.
 - `netlify/functions/painel.mjs` (`/api/painel`) – entrega os dados do painel; exige a senha.
-- `painel.html` – painel restrito (não indexado). Senha na variável `PAINEL_SENHA` do Netlify; banco em `ANALYTICS_DATABASE_URL`.
+- `painel.html` – painel restrito (não indexado), com as abas Site, Simulador e Plataformas. Senha na variável `PAINEL_SENHA` do Netlify; banco em `ANALYTICS_DATABASE_URL`.
+- `assets/bgl-acessos.js` – contador das plataformas (aba Plataformas do painel). O mesmo arquivo é copiado em cada plataforma, que precisa liberar `https://bglgroup.com.br` no `connect-src`. Plataforma nova: incluir o nome do projeto Netlify em `APPS` no `track.mjs` e no `painel.html`.
 
 ## Aviso dos pedidos de contato
 
